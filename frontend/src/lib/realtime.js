@@ -1,15 +1,6 @@
-const BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080';
+import { getValidToken, redirectToLoginOnSessionExpired } from '@/lib/auth';
 
-function getAuthToken() {
-  const token = localStorage.getItem('app-token');
-  if (token) return token;
-  try {
-    const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-    return usuario?.token || null;
-  } catch {
-    return null;
-  }
-}
+const BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080';
 
 function parseSseBlock(block) {
   let eventName = 'message';
@@ -44,8 +35,12 @@ export function subscribeWalletEvents(
   const connect = async () => {
     if (closed || !walletId) return;
 
-    const token = getAuthToken();
-    if (!token) return;
+    const token = getValidToken();
+    if (!token) {
+      closed = true;
+      redirectToLoginOnSessionExpired();
+      return;
+    }
 
     controller = new AbortController();
 
@@ -61,6 +56,12 @@ export function subscribeWalletEvents(
           signal: controller.signal,
         }
       );
+
+      if (response.status === 401) {
+        closed = true;
+        redirectToLoginOnSessionExpired();
+        return;
+      }
 
       if (!response.ok || !response.body) {
         throw new Error(`SSE status ${response.status}`);

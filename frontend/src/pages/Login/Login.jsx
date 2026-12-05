@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,6 +8,11 @@ import AuthService from '@/services/AuthService';
 import AlertMessage from '@/components/ui/AlertMessage';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { BrandLogo } from '@/components/BrandLogo';
+import {
+  clearSessionExpiredFlag,
+  getValidToken,
+  hasSessionExpiredFlag,
+} from '@/lib/auth';
 
 const authService = new AuthService();
 
@@ -20,10 +25,16 @@ const LoginPage = () => {
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() =>
+    hasSessionExpiredFlag() ? 'Sua sessão expirou. Faça login novamente.' : ''
+  );
   const [loading, setLoading] = useState(false);
 
-  const token = localStorage.getItem('app-token');
+  const token = getValidToken();
+
+  useEffect(() => {
+    clearSessionExpiredFlag();
+  }, []);
 
   if (token) {
     return <Navigate to="/" replace />;

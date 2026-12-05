@@ -10,6 +10,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+	@ExceptionHandler(UnauthorizedException.class)
+	public ResponseEntity<ErrorAnswer> tratarUnauthorized(UnauthorizedException ex) {
+		ErrorAnswer erro = new ErrorAnswer(HttpStatus.UNAUTHORIZED.value(), ex.getMessage(), LocalDateTime.now());
+
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(erro);
+	}
+
 	@ExceptionHandler(RuntimeException.class)
 	public ResponseEntity<ErrorAnswer> tratarRuntimeException(RuntimeException ex) {
 		ErrorAnswer erro = new ErrorAnswer(HttpStatus.NOT_FOUND.value(), ex.getMessage(), LocalDateTime.now());

@@ -3,11 +3,12 @@ import { Outlet, Navigate } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar';
 import WalletService from '@/services/WalletService';
 import { subscribeWalletEvents } from '@/lib/realtime';
+import { getValidToken } from '@/lib/auth';
 
 const STORAGE_KEY = 'capital-atelier-active-wallet';
 
 const DashboardLayout = () => {
-  const token = localStorage.getItem('app-token');
+  const token = getValidToken();
 
   const [wallets, setWallets] = useState([]);
   const [activeWalletId, setActiveWalletId] = useState(() => {

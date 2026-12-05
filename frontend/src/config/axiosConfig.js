@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getStoredToken, redirectToLoginOnSessionExpired } from '@/lib/auth';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080',
@@ -9,17 +10,29 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('app-token');
-    const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-    const tokenUsuario = usuario?.token;
+    const token = getStoredToken();
 
-    if (token || tokenUsuario) {
-      config.headers.Authorization = `Bearer ${token || tokenUsuario}`;
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
 
     return config;
   },
   (error) => Promise.reject(error)
+);
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const requestUrl = error?.config?.url || '';
+
+    if (status === 401 && !requestUrl.includes('/auth/')) {
+      redirectToLoginOnSessionExpired();
+    }
+
+    return Promise.reject(error);
+  }
 );
 
 export default api;

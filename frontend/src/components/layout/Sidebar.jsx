@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getResolvedTheme, subscribeTheme, toggleTheme } from '@/lib/theme';
+import { clearAuthSession } from '@/lib/auth';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
@@ -62,9 +63,7 @@ const Sidebar = ({ wallets = [], activeWallet = null, onSelectWallet }) => {
     if (closeDrawer) {
       setMobileOpen(false);
     }
-    localStorage.removeItem('app-token');
-    localStorage.removeItem('usuario');
-    localStorage.removeItem('capital-atelier-active-wallet');
+    clearAuthSession();
     navigate('/login');
   };
 
