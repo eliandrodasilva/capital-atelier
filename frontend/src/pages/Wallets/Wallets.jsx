@@ -237,9 +237,9 @@ const WalletsPage = () => {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 sm:gap-6">
       <header className="border-border border-b pb-4">
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           Carteiras e compartilhamento
         </h1>
       </header>
@@ -247,8 +247,8 @@ const WalletsPage = () => {
       <AlertMessage message={error} variant="error" />
       <AlertMessage message={success} variant="success" />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <section className="border-border bg-card text-card-foreground rounded-none border p-6">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
+        <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
           <h2 className="mb-4 text-lg font-medium">
             {editingWalletId ? 'Editar carteira' : 'Nova carteira'}
           </h2>
@@ -311,7 +311,7 @@ const WalletsPage = () => {
           </form>
         </section>
 
-        <section className="border-border bg-card text-card-foreground rounded-none border p-6 lg:col-span-2">
+        <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6 lg:col-span-2">
           <h2 className="mb-4 text-lg font-medium">
             Minhas carteiras ({wallets.length})
           </h2>
@@ -325,18 +325,20 @@ const WalletsPage = () => {
               return (
                 <div
                   key={w.id}
-                  className={`flex flex-wrap items-center justify-between gap-4 py-4 ${
-                    isSelected ? 'bg-secondary/40 -mx-3 px-3' : ''
+                  className={`flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between ${
+                    isSelected
+                      ? 'bg-secondary/40 -mx-2 px-2 sm:-mx-3 sm:px-3'
+                      : ''
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate font-medium">{w.name}</p>
-                      <span className="border-border bg-secondary text-muted-foreground border px-2 py-0.5 text-[11px] font-medium">
+                      <span className="border-border bg-secondary text-muted-foreground border px-2 py-0.5 text-xs font-medium">
                         {ROLE_LABELS[w.role] || w.role}
                       </span>
                       {isActive && (
-                        <span className="border-foreground text-foreground border px-2 py-0.5 text-[11px] font-medium">
+                        <span className="border-foreground text-foreground border px-2 py-0.5 text-xs font-medium">
                           Ativa
                         </span>
                       )}
@@ -351,7 +353,7 @@ const WalletsPage = () => {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                     {!isActive && (
                       <Button
                         type="button"
@@ -407,17 +409,17 @@ const WalletsPage = () => {
       </div>
 
       {selectedWallet && (
-        <section className="border-border bg-card text-card-foreground rounded-none border p-6">
-          <h2 className="mb-6 text-lg font-medium">
+        <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
+          <h2 className="mb-4 text-lg font-medium break-words sm:mb-6">
             Membros de {selectedWallet.name}
           </h2>
 
           {isSelectedOwner && (
             <form
               onSubmit={handleInviteMember}
-              className="border-border bg-secondary/40 mb-6 grid grid-cols-1 gap-4 border p-4 md:grid-cols-4"
+              className="border-border bg-secondary/40 mb-6 grid grid-cols-1 gap-4 border p-4 sm:grid-cols-2 lg:grid-cols-4"
             >
-              <div className="flex flex-col gap-1.5 md:col-span-2">
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
                 <Label htmlFor="invite-email" className="text-muted-foreground">
                   E-mail do membro
                 </Label>
@@ -467,64 +469,116 @@ const WalletsPage = () => {
               <Loader2 className="text-muted-foreground size-6 animate-spin" />
             </div>
           ) : members.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-border bg-secondary text-muted-foreground border-b text-xs uppercase">
-                  <tr>
-                    <th className="px-4 py-3">Usuário</th>
-                    <th className="px-4 py-3">E-mail</th>
-                    <th className="px-4 py-3">Papel</th>
-                    {isSelectedOwner && (
-                      <th className="px-4 py-3 text-right">Ações</th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-border divide-y">
-                  {members.map((m) => (
-                    <tr key={m.userId} className="hover:bg-secondary/60">
-                      <td className="px-4 py-3 font-medium">{m.username}</td>
-                      <td className="text-muted-foreground px-4 py-3">
+            <>
+              <div className="divide-border divide-y md:hidden">
+                {members.map((m) => (
+                  <div
+                    key={m.userId}
+                    className="flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {m.username}
+                      </p>
+                      <p className="text-muted-foreground truncate text-xs">
                         {m.email}
-                      </td>
-                      <td className="px-4 py-3">
-                        {isSelectedOwner && m.role !== 'OWNER' ? (
-                          <select
-                            value={m.role}
-                            onChange={(e) =>
-                              handleUpdateRole(m.userId, e.target.value)
-                            }
-                            aria-label={`Permissão de ${m.username}`}
-                            className="border-input bg-background text-foreground h-8 rounded-none border px-2 text-xs outline-none"
-                          >
-                            <option value="EDITOR">Editor</option>
-                            <option value="VIEWER">Visualizador</option>
-                          </select>
-                        ) : (
-                          <span className="border-border bg-secondary text-foreground border px-2 py-0.5 text-xs">
-                            {ROLE_LABELS[m.role] || m.role}
-                          </span>
-                        )}
-                      </td>
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      {isSelectedOwner && m.role !== 'OWNER' ? (
+                        <select
+                          value={m.role}
+                          onChange={(e) =>
+                            handleUpdateRole(m.userId, e.target.value)
+                          }
+                          aria-label={`Permissão de ${m.username}`}
+                          className="border-input bg-background text-foreground h-8 flex-1 rounded-none border px-2 text-xs outline-none"
+                        >
+                          <option value="EDITOR">Editor</option>
+                          <option value="VIEWER">Visualizador</option>
+                        </select>
+                      ) : (
+                        <span className="border-border bg-secondary text-foreground border px-2 py-0.5 text-xs">
+                          {ROLE_LABELS[m.role] || m.role}
+                        </span>
+                      )}
+
+                      {isSelectedOwner && m.role !== 'OWNER' && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => handleRemoveMember(m.userId)}
+                          aria-label={`Remover ${m.username}`}
+                        >
+                          <Trash2 />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-border bg-secondary text-muted-foreground border-b text-xs uppercase">
+                    <tr>
+                      <th className="px-4 py-3">Usuário</th>
+                      <th className="px-4 py-3">E-mail</th>
+                      <th className="px-4 py-3">Papel</th>
                       {isSelectedOwner && (
-                        <td className="px-4 py-3 text-right">
-                          {m.role !== 'OWNER' && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-sm"
-                              onClick={() => handleRemoveMember(m.userId)}
-                              aria-label={`Remover ${m.username}`}
-                            >
-                              <Trash2 />
-                            </Button>
-                          )}
-                        </td>
+                        <th className="px-4 py-3 text-right">Ações</th>
                       )}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-border divide-y">
+                    {members.map((m) => (
+                      <tr key={m.userId} className="hover:bg-secondary/60">
+                        <td className="px-4 py-3 font-medium">{m.username}</td>
+                        <td className="text-muted-foreground px-4 py-3">
+                          {m.email}
+                        </td>
+                        <td className="px-4 py-3">
+                          {isSelectedOwner && m.role !== 'OWNER' ? (
+                            <select
+                              value={m.role}
+                              onChange={(e) =>
+                                handleUpdateRole(m.userId, e.target.value)
+                              }
+                              aria-label={`Permissão de ${m.username}`}
+                              className="border-input bg-background text-foreground h-8 rounded-none border px-2 text-xs outline-none"
+                            >
+                              <option value="EDITOR">Editor</option>
+                              <option value="VIEWER">Visualizador</option>
+                            </select>
+                          ) : (
+                            <span className="border-border bg-secondary text-foreground border px-2 py-0.5 text-xs">
+                              {ROLE_LABELS[m.role] || m.role}
+                            </span>
+                          )}
+                        </td>
+                        {isSelectedOwner && (
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            {m.role !== 'OWNER' && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                onClick={() => handleRemoveMember(m.userId)}
+                                aria-label={`Remover ${m.username}`}
+                              >
+                                <Trash2 />
+                              </Button>
+                            )}
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
             <p className="text-muted-foreground py-6 text-center text-sm">
               Nenhum membro encontrado nesta carteira.

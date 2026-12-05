@@ -1,11 +1,13 @@
 const SettingsPage = () => {
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 sm:gap-6">
       <header className="border-border border-b pb-4">
-        <h1 className="text-3xl font-bold tracking-tight">Configurações</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Configurações
+        </h1>
       </header>
 
-      <main className="border-border bg-card text-card-foreground flex flex-col gap-4 rounded-none border p-6"></main>
+      <section className="border-border bg-card text-card-foreground flex flex-col gap-4 rounded-none border p-4 sm:p-6"></section>
     </div>
   );
 };

@@ -388,23 +388,25 @@ const TransactionsPage = () => {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <header className="border-border flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Transações</h1>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 sm:gap-6">
+      <header className="border-border flex flex-col gap-4 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Transações
+          </h1>
           {activeWallet && (
-            <p className="text-muted-foreground mt-1 text-sm">
+            <p className="text-muted-foreground mt-1 truncate text-sm">
               Carteira: {activeWallet.name}
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Button
             type="button"
             variant={activeTab === 'transactions' ? 'default' : 'outline'}
             onClick={() => setActiveTab('transactions')}
-            className="cursor-pointer"
+            className="flex-1 cursor-pointer sm:flex-initial"
           >
             Lançamentos
           </Button>
@@ -412,7 +414,7 @@ const TransactionsPage = () => {
             type="button"
             variant={activeTab === 'categories' ? 'default' : 'outline'}
             onClick={() => setActiveTab('categories')}
-            className="cursor-pointer"
+            className="flex-1 cursor-pointer sm:flex-initial"
           >
             Categorias
           </Button>
@@ -434,7 +436,7 @@ const TransactionsPage = () => {
                   setShowTxForm(true);
                 }
               }}
-              className="cursor-pointer"
+              className="w-full cursor-pointer sm:w-auto"
             >
               Nova transação
             </Button>
@@ -448,8 +450,8 @@ const TransactionsPage = () => {
       {activeTab === 'transactions' ? (
         <>
           {showTxForm && canEdit && (
-            <section className="border-border bg-card text-card-foreground rounded-none border p-6">
-              <div className="mb-4 flex items-center justify-between">
+            <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
+              <div className="mb-4 flex items-center justify-between gap-2">
                 <h2 className="text-lg font-medium">
                   {editingTxId ? 'Editar transação' : 'Nova transação'}
                 </h2>
@@ -466,7 +468,7 @@ const TransactionsPage = () => {
 
               <form
                 onSubmit={handleSubmitTx}
-                className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5"
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
               >
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="tx-type" className="text-muted-foreground">
@@ -546,7 +548,7 @@ const TransactionsPage = () => {
                   </select>
                 </div>
 
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-1">
                   <Label
                     htmlFor="tx-description"
                     className="text-muted-foreground"
@@ -564,31 +566,29 @@ const TransactionsPage = () => {
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-end gap-2 md:col-span-2 lg:col-span-5">
+                <div className="flex flex-col-reverse gap-2 sm:col-span-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end lg:col-span-5">
                   <Button
                     type="button"
                     variant="outline"
                     disabled={suggestingCategory || !txForm.description.trim()}
                     onClick={handleSuggestCategory}
-                    className="cursor-pointer"
+                    className="w-full cursor-pointer sm:w-auto"
                   >
                     <Sparkles data-icon="inline-start" />
-                    {suggestingCategory
-                      ? 'SUGERINDO...'
-                      : 'SUGERIR CATEGORIA (IA)'}
+                    {suggestingCategory ? 'Sugerindo...' : 'Sugerir categoria'}
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={resetTxForm}
-                    className="cursor-pointer"
+                    className="w-full cursor-pointer sm:w-auto"
                   >
                     Cancelar
                   </Button>
                   <Button
                     type="submit"
                     disabled={savingTx}
-                    className="cursor-pointer"
+                    className="w-full cursor-pointer sm:w-auto"
                   >
                     {savingTx
                       ? 'Salvando...'
@@ -601,8 +601,8 @@ const TransactionsPage = () => {
             </section>
           )}
 
-          <section className="border-border bg-card text-card-foreground rounded-none border p-6">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="filter-type" className="text-muted-foreground">
                   Tipo
@@ -673,7 +673,7 @@ const TransactionsPage = () => {
                 />
               </div>
 
-              <div className="flex items-end">
+              <div className="flex items-end sm:col-span-2 lg:col-span-1">
                 <Button
                   type="button"
                   variant="outline"
@@ -693,8 +693,8 @@ const TransactionsPage = () => {
             </div>
           </section>
 
-          <section className="border-border bg-card text-card-foreground rounded-none border p-6">
-            <div className="mb-4 flex items-center justify-between">
+          <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-medium">
                 Lançamentos ({pageInfo.totalElements})
               </h2>
@@ -711,7 +711,76 @@ const TransactionsPage = () => {
               </div>
             ) : transactions.length > 0 ? (
               <>
-                <div className="overflow-x-auto">
+                <div className="divide-border divide-y md:hidden">
+                  {transactions.map((t) => {
+                    const isIncome = t.type === 'INCOME';
+                    const formattedDate = t.date
+                      ? t.date.split('-').reverse().join('/')
+                      : '—';
+
+                    return (
+                      <div
+                        key={t.id}
+                        className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-start gap-2.5">
+                            {isIncome ? (
+                              <PlusCircle className="text-foreground mt-0.5 size-4 shrink-0" />
+                            ) : (
+                              <MinusCircle className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+                            )}
+                            <p className="text-sm font-medium break-words">
+                              {t.description || t.categoryName || 'Lançamento'}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums ${
+                              isIncome
+                                ? 'text-foreground'
+                                : 'text-muted-foreground'
+                            }`}
+                          >
+                            {isIncome ? '+' : '-'} {formatCurrency(t.amount)}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pl-6">
+                          <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+                            <span>{t.categoryName || 'Sem categoria'}</span>
+                            <span>{formattedDate}</span>
+                            {t.createdByName && <span>{t.createdByName}</span>}
+                          </div>
+
+                          {canEdit && (
+                            <div className="flex shrink-0 items-center gap-1">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                onClick={() => handleOpenEditTx(t)}
+                                aria-label="Editar transação"
+                              >
+                                <Pencil />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                onClick={() => handleDeleteTx(t.id)}
+                                aria-label="Excluir transação"
+                              >
+                                <Trash2 />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="hidden overflow-x-auto md:block">
                   <table className="w-full text-left text-sm">
                     <thead className="border-border bg-secondary text-muted-foreground border-b text-xs uppercase">
                       <tr>
@@ -730,13 +799,19 @@ const TransactionsPage = () => {
                         const isIncome = t.type === 'INCOME';
                         return (
                           <tr key={t.id} className="hover:bg-secondary/60">
-                            <td className="flex items-center gap-2.5 px-4 py-3 font-medium">
-                              {isIncome ? (
-                                <PlusCircle className="text-foreground size-4 shrink-0" />
-                              ) : (
-                                <MinusCircle className="text-muted-foreground size-4 shrink-0" />
-                              )}
-                              {t.description || t.categoryName || 'Lançamento'}
+                            <td className="px-4 py-3 font-medium">
+                              <div className="flex items-center gap-2.5">
+                                {isIncome ? (
+                                  <PlusCircle className="text-foreground size-4 shrink-0" />
+                                ) : (
+                                  <MinusCircle className="text-muted-foreground size-4 shrink-0" />
+                                )}
+                                <span>
+                                  {t.description ||
+                                    t.categoryName ||
+                                    'Lançamento'}
+                                </span>
+                              </div>
                             </td>
                             <td className="text-muted-foreground px-4 py-3">
                               {t.categoryName || 'Sem categoria'}
@@ -744,13 +819,13 @@ const TransactionsPage = () => {
                             <td className="text-muted-foreground px-4 py-3">
                               {t.createdByName || '—'}
                             </td>
-                            <td className="text-muted-foreground px-4 py-3">
+                            <td className="text-muted-foreground px-4 py-3 whitespace-nowrap">
                               {t.date
                                 ? t.date.split('-').reverse().join('/')
                                 : '—'}
                             </td>
                             <td
-                              className={`px-4 py-3 text-right font-semibold ${
+                              className={`px-4 py-3 text-right font-semibold whitespace-nowrap tabular-nums ${
                                 isIncome
                                   ? 'text-foreground'
                                   : 'text-muted-foreground'
@@ -759,7 +834,7 @@ const TransactionsPage = () => {
                               {isIncome ? '+' : '-'} {formatCurrency(t.amount)}
                             </td>
                             {canEdit && (
-                              <td className="px-4 py-3 text-right">
+                              <td className="px-4 py-3 text-right whitespace-nowrap">
                                 <div className="inline-flex items-center gap-1">
                                   <Button
                                     type="button"
@@ -790,7 +865,7 @@ const TransactionsPage = () => {
                 </div>
 
                 {pageInfo.totalPages > 1 && (
-                  <div className="border-border mt-4 flex items-center justify-between border-t pt-4">
+                  <div className="border-border mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                     <span className="text-muted-foreground text-xs">
                       Página {pageInfo.page + 1} de {pageInfo.totalPages}
                     </span>
@@ -825,8 +900,8 @@ const TransactionsPage = () => {
           </section>
         </>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <section className="border-border bg-card text-card-foreground rounded-none border p-6">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
+          <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
             <h2 className="mb-4 text-lg font-medium">
               {editingCategoryId ? 'Editar categoria' : 'Nova categoria'}
             </h2>
@@ -916,7 +991,7 @@ const TransactionsPage = () => {
             </form>
           </section>
 
-          <section className="border-border bg-card text-card-foreground rounded-none border p-6 lg:col-span-2">
+          <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6 lg:col-span-2">
             <h2 className="mb-4 text-lg font-medium">
               Categorias cadastradas ({categories.length})
             </h2>
@@ -928,12 +1003,12 @@ const TransactionsPage = () => {
                     key={cat.id}
                     className="flex items-center justify-between gap-4 py-3"
                   >
-                    <div className="flex items-center gap-3 overflow-hidden">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <span
                         className="border-border size-3 shrink-0 border"
                         style={{ backgroundColor: cat.color || '#171717' }}
                       />
-                      <div className="overflow-hidden">
+                      <div className="min-w-0">
                         <p className="truncate text-sm font-medium">
                           {cat.name}
                         </p>

@@ -73,11 +73,14 @@ const ChangePasswordPage = () => {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <header className="border-border flex items-center justify-between border-b pb-4">
-        <h1 className="text-3xl font-bold tracking-tight">Redefinir senha</h1>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 sm:gap-6">
+      <header className="border-border flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Redefinir senha
+        </h1>
 
         <Button
+          type="button"
           onClick={() => navigate('/profile')}
           variant="outline"
           className="cursor-pointer"
@@ -87,7 +90,7 @@ const ChangePasswordPage = () => {
         </Button>
       </header>
 
-      <main className="border-border bg-card text-card-foreground rounded-none border p-6">
+      <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <Label htmlFor="oldPassword" className="text-muted-foreground">
@@ -105,6 +108,11 @@ const ChangePasswordPage = () => {
               <button
                 type="button"
                 onClick={() => setShowOldPassword(!showOldPassword)}
+                aria-label={
+                  showOldPassword
+                    ? 'Ocultar senha atual'
+                    : 'Mostrar senha atual'
+                }
                 className="text-muted-foreground hover:text-foreground absolute top-2.5 right-3 cursor-pointer"
               >
                 {showOldPassword ? (
@@ -132,6 +140,9 @@ const ChangePasswordPage = () => {
               <button
                 type="button"
                 onClick={() => setShowNewPassword(!showNewPassword)}
+                aria-label={
+                  showNewPassword ? 'Ocultar nova senha' : 'Mostrar nova senha'
+                }
                 className="text-muted-foreground hover:text-foreground absolute top-2.5 right-3 cursor-pointer"
               >
                 {showNewPassword ? (
@@ -160,6 +171,11 @@ const ChangePasswordPage = () => {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={
+                  showConfirmPassword
+                    ? 'Ocultar confirmação de senha'
+                    : 'Mostrar confirmação de senha'
+                }
                 className="text-muted-foreground hover:text-foreground absolute top-2.5 right-3 cursor-pointer"
               >
                 {showConfirmPassword ? (
@@ -177,12 +193,12 @@ const ChangePasswordPage = () => {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full cursor-pointer font-bold"
+            className="w-full cursor-pointer font-semibold"
           >
             {loading ? 'Alterando senha...' : 'Salvar nova senha'}
           </Button>
         </form>
-      </main>
+      </section>
     </div>
   );
 };

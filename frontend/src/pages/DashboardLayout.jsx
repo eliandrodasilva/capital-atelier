@@ -175,16 +175,16 @@ const DashboardLayout = () => {
   };
 
   return (
-    <div className="bg-background text-foreground flex min-h-screen w-full">
+    <div className="bg-background text-foreground flex min-h-dvh w-full flex-col lg:flex-row">
       <Sidebar
         wallets={wallets}
         activeWallet={activeWallet}
         onSelectWallet={selectWallet}
       />
-      <main className="flex-1 overflow-y-auto p-8">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         {isOffline && (
           <div className="border-foreground bg-muted text-foreground mb-6 border p-3 text-center text-sm">
-            Modo offline — exibindo interface em cache. Reconecte-se para
+            Modo offline. Exibindo interface em cache. Reconecte para
             sincronizar dados.
           </div>
         )}

@@ -84,39 +84,41 @@ const ProfilePage = () => {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 sm:gap-6">
       <header className="border-border border-b pb-4">
-        <h1 className="text-3xl font-bold tracking-tight">Perfil de usuário</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Perfil de usuário
+        </h1>
       </header>
 
-      <main className="flex flex-col gap-6">
-        <div className="border-border bg-card text-card-foreground flex items-center gap-4 rounded-none border p-6">
-          <div className="border-border bg-secondary flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-none border">
+      <div className="flex flex-col gap-5 sm:gap-6">
+        <section className="border-border bg-card text-card-foreground flex items-center gap-4 rounded-none border p-4 sm:p-6">
+          <div className="border-border bg-secondary flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-none border sm:size-16">
             <img
               src={`https://api.dicebear.com/7.x/notionists/svg?seed=${username || 'User'}`}
-              alt="User Avatar"
+              alt="Avatar do usuário"
               className="h-full w-full object-cover"
             />
           </div>
-          <div className="overflow-hidden">
-            <h2 className="truncate text-xl font-semibold">
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-lg font-semibold sm:text-xl">
               {username || 'Usuário'}
             </h2>
             <p className="text-muted-foreground truncate text-sm">
               {email || 'Sem e-mail'}
             </p>
           </div>
-        </div>
+        </section>
 
         <AlertMessage message={error} variant="error" />
         <AlertMessage message={success} variant="success" />
 
-        <div className="border-border bg-card text-card-foreground flex flex-col gap-6 rounded-none border p-6">
+        <section className="border-border bg-card text-card-foreground flex flex-col gap-6 rounded-none border p-4 sm:p-6">
           <form onSubmit={handleUpdateUsername} className="flex flex-col gap-2">
             <Label htmlFor="username" className="text-muted-foreground">
               Nome de usuário
             </Label>
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
                 <User className="text-muted-foreground absolute top-2.5 left-3 size-4" />
                 <Input
@@ -130,7 +132,7 @@ const ProfilePage = () => {
               <Button
                 type="submit"
                 disabled={loadingUsername}
-                className="cursor-pointer font-medium"
+                className="w-full cursor-pointer font-medium sm:w-auto"
               >
                 {loadingUsername ? 'Salvando...' : 'Salvar'}
               </Button>
@@ -143,7 +145,7 @@ const ProfilePage = () => {
             <Label htmlFor="email" className="text-muted-foreground">
               E-mail
             </Label>
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
                 <Mail className="text-muted-foreground absolute top-2.5 left-3 size-4" />
                 <Input
@@ -158,7 +160,7 @@ const ProfilePage = () => {
               <Button
                 type="submit"
                 disabled={loadingEmail}
-                className="cursor-pointer font-medium"
+                className="w-full cursor-pointer font-medium sm:w-auto"
               >
                 {loadingEmail ? 'Salvando...' : 'Salvar'}
               </Button>
@@ -169,15 +171,17 @@ const ProfilePage = () => {
 
           <div className="pt-2">
             <Button
+              type="button"
               onClick={() => navigate('/profile/change-password')}
               variant="outline"
-              className="w-full cursor-pointer py-5 font-semibold"
+              size="lg"
+              className="w-full cursor-pointer font-semibold"
             >
               Redefinir senha
             </Button>
           </div>
-        </div>
-      </main>
+        </section>
+      </div>
     </div>
   );
 };

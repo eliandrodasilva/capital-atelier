@@ -71,13 +71,13 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="bg-background text-foreground relative flex min-h-[100dvh] w-full items-center justify-center p-4 pt-16 font-sans sm:p-4">
+    <div className="bg-background text-foreground relative flex min-h-dvh w-full items-center justify-center px-4 py-16 font-sans sm:p-6">
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>
 
       <div className="border-border bg-card text-card-foreground grid w-full max-w-[1000px] grid-cols-1 overflow-hidden rounded-none border md:grid-cols-2">
-        <div className="flex flex-col justify-center p-8 md:p-12">
+        <div className="flex flex-col justify-center p-6 sm:p-8 md:p-12">
           <div className="mb-6 flex items-center gap-2">
             <BrandLogo />
             <span className="text-lg font-semibold tracking-tight">
@@ -150,6 +150,7 @@ const RegisterPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                   className="text-muted-foreground hover:text-foreground absolute top-2.5 right-3 cursor-pointer"
                 >
                   {showPassword ? (
@@ -191,6 +192,11 @@ const RegisterPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  aria-label={
+                    showConfirmPassword
+                      ? 'Ocultar confirmação de senha'
+                      : 'Mostrar confirmação de senha'
+                  }
                   className="text-muted-foreground hover:text-foreground absolute top-2.5 right-3 cursor-pointer"
                 >
                   {showConfirmPassword ? (
@@ -208,11 +214,21 @@ const RegisterPage = () => {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full cursor-pointer font-bold tracking-tight"
+              className="w-full cursor-pointer font-semibold tracking-tight"
             >
               {loading ? 'Criando conta...' : 'Criar conta'}
             </Button>
           </form>
+
+          <p className="border-border text-muted-foreground mt-6 border-t pt-5 text-center text-sm md:hidden">
+            Já tem uma conta?{' '}
+            <Link
+              to="/login"
+              className="text-foreground font-medium underline underline-offset-4"
+            >
+              Entrar
+            </Link>
+          </p>
         </div>
 
         <div className="border-border bg-secondary hidden flex-col items-center justify-center border-l p-12 text-center md:flex">

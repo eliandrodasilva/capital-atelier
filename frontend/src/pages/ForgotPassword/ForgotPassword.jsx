@@ -44,21 +44,21 @@ const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="bg-background text-foreground relative flex min-h-[100dvh] w-full items-center justify-center p-4 pt-16 font-sans sm:p-4">
+    <div className="bg-background text-foreground relative flex min-h-dvh w-full items-center justify-center px-4 py-16 font-sans sm:p-6">
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>
 
       <div className="border-border bg-card text-card-foreground w-full max-w-[450px] overflow-hidden rounded-none border">
-        <div className="flex flex-col justify-center p-8 md:p-12">
-          <div className="mb-8 flex items-center gap-2">
+        <div className="flex flex-col justify-center p-6 sm:p-8 md:p-12">
+          <div className="mb-6 flex items-center gap-2 sm:mb-8">
             <BrandLogo />
             <span className="text-lg font-semibold tracking-tight">
               Capital Atelier
             </span>
           </div>
 
-          <div className="mb-8">
+          <div className="mb-6 sm:mb-8">
             <h1 className="mb-3 text-2xl font-medium tracking-tight">
               Recuperar senha
             </h1>
@@ -91,7 +91,7 @@ const ForgotPasswordPage = () => {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full cursor-pointer font-bold tracking-tight"
+              className="w-full cursor-pointer font-semibold tracking-tight"
             >
               {loading ? 'Enviando...' : 'Enviar link'}
             </Button>

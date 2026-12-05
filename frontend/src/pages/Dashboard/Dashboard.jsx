@@ -9,7 +9,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
 } from 'recharts';
 import DashboardService from '@/services/DashboardService';
 import TransactionService from '@/services/TransactionService';
@@ -152,6 +151,17 @@ const DashboardPage = () => {
     }).format(val);
   };
 
+  const formatAxisValue = (val) => {
+    const abs = Math.abs(val);
+    if (abs >= 1000000) {
+      return `${(val / 1000000).toFixed(1).replace('.0', '')}M`;
+    }
+    if (abs >= 1000) {
+      return `${(val / 1000).toFixed(1).replace('.0', '')}k`;
+    }
+    return String(val);
+  };
+
   if (loadingWallets || (Boolean(activeWallet) && loading)) {
     return (
       <div className="flex h-[60vh] w-full flex-col items-center justify-center gap-4">
@@ -167,32 +177,36 @@ const DashboardPage = () => {
     (acc, item) => acc + Number(item.total || 0),
     0
   );
+  const latestChartPoint =
+    chartData.length > 0 ? chartData[chartData.length - 1] : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <header className="border-border flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 sm:gap-6">
+      <header className="border-border flex flex-col gap-4 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Dashboard
+            </h1>
             {realtimeConnected && (
-              <span className="border-border bg-secondary text-muted-foreground border px-2 py-0.5 text-[11px] font-medium">
+              <span className="border-border bg-secondary text-muted-foreground border px-2 py-0.5 text-xs font-medium">
                 Tempo real ativo
               </span>
             )}
           </div>
           {activeWallet && (
-            <p className="text-muted-foreground mt-1 text-sm">
+            <p className="text-muted-foreground mt-1 truncate text-sm">
               Carteira: {activeWallet.name}
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <Button
             type="button"
             variant="outline"
             onClick={() => navigate('/wallets')}
-            className="cursor-pointer"
+            className="flex-1 cursor-pointer sm:flex-initial"
           >
             Carteiras
           </Button>
@@ -200,7 +214,7 @@ const DashboardPage = () => {
             <Button
               type="button"
               onClick={() => navigate('/transactions')}
-              className="cursor-pointer"
+              className="flex-1 cursor-pointer sm:flex-initial"
             >
               Nova transação
             </Button>
@@ -213,56 +227,83 @@ const DashboardPage = () => {
         <AlertMessage message={lastRealtimeEvent.message} variant="success" />
       )}
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        <div className="border-border bg-card text-card-foreground relative overflow-hidden rounded-none border p-6">
-          <span className="text-muted-foreground mb-3 block text-sm font-medium">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
+        <div className="border-border bg-card text-card-foreground relative overflow-hidden rounded-none border p-4 sm:p-6">
+          <span className="text-muted-foreground mb-2 block text-sm font-medium sm:mb-3">
             Saldo atual
           </span>
-          <h2 className="text-3xl font-semibold tracking-tight">
+          <h2 className="text-2xl font-semibold tracking-tight tabular-nums xl:text-3xl">
             {formatCurrency(metrics.balance)}
           </h2>
         </div>
 
-        <div className="border-border bg-card text-card-foreground relative overflow-hidden rounded-none border p-6">
-          <span className="text-muted-foreground mb-3 block text-sm font-medium">
+        <div className="border-border bg-card text-card-foreground relative overflow-hidden rounded-none border p-4 sm:p-6">
+          <span className="text-muted-foreground mb-2 block text-sm font-medium sm:mb-3">
             Total de receitas
           </span>
-          <h2 className="text-3xl font-semibold tracking-tight">
+          <h2 className="text-2xl font-semibold tracking-tight tabular-nums xl:text-3xl">
             {formatCurrency(metrics.income)}
           </h2>
         </div>
 
-        <div className="border-border bg-card text-card-foreground relative overflow-hidden rounded-none border p-6">
-          <span className="text-muted-foreground mb-3 block text-sm font-medium">
+        <div className="border-border bg-card text-card-foreground relative overflow-hidden rounded-none border p-4 sm:p-6">
+          <span className="text-muted-foreground mb-2 block text-sm font-medium sm:mb-3">
             Total de despesas
           </span>
-          <h2 className="text-3xl font-semibold tracking-tight">
+          <h2 className="text-2xl font-semibold tracking-tight tabular-nums xl:text-3xl">
             {formatCurrency(metrics.expenses)}
           </h2>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="border-border bg-card text-card-foreground rounded-none border p-6 lg:col-span-2">
-          <h3 className="mb-6 text-lg font-medium">Fluxo de caixa mensal</h3>
-          <div className="h-[300px] w-full">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
+        <div className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6 lg:col-span-2">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 sm:mb-6">
+            <h3 className="text-lg font-medium">Fluxo de caixa mensal</h3>
+            {latestChartPoint && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                <span className="text-foreground inline-flex items-center gap-1.5 font-medium tabular-nums">
+                  <span
+                    aria-hidden="true"
+                    className="bg-chart-1 inline-block h-0.5 w-3"
+                  />
+                  Receitas {formatCurrency(latestChartPoint.Income)}
+                </span>
+                <span className="text-muted-foreground inline-flex items-center gap-1.5 font-medium tabular-nums">
+                  <span
+                    aria-hidden="true"
+                    className="border-chart-3 inline-block h-0 w-3 border-t-2 border-dashed"
+                  />
+                  Despesas {formatCurrency(latestChartPoint.Expenses)}
+                </span>
+              </div>
+            )}
+          </div>
+          <div className="h-[240px] w-full sm:h-[300px]">
             {chartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={chartData}
-                  margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
+                  margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <CartesianGrid
+                    vertical={false}
+                    stroke="var(--border)"
+                    strokeOpacity={0.6}
+                  />
                   <XAxis
                     dataKey="name"
                     stroke="var(--muted-foreground)"
                     fontSize={12}
+                    minTickGap={16}
                     tickLine={false}
                     axisLine={false}
                   />
                   <YAxis
                     stroke="var(--muted-foreground)"
                     fontSize={12}
+                    width={48}
+                    tickFormatter={formatAxisValue}
                     tickLine={false}
                     axisLine={false}
                   />
@@ -276,7 +317,6 @@ const DashboardPage = () => {
                     }}
                     labelStyle={{ color: 'var(--muted-foreground)' }}
                   />
-                  <Legend verticalAlign="top" height={36} iconType="square" />
                   <Area
                     type="monotone"
                     dataKey="Income"
@@ -303,15 +343,15 @@ const DashboardPage = () => {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="text-muted-foreground flex h-full flex-col items-center justify-center text-sm">
+              <div className="text-muted-foreground flex h-full flex-col items-center justify-center text-center text-sm">
                 <p>Nenhuma movimentação mensal registrada ainda.</p>
               </div>
             )}
           </div>
         </div>
 
-        <div className="border-border bg-card text-card-foreground rounded-none border p-6">
-          <h3 className="mb-6 text-lg font-medium">Por categoria</h3>
+        <div className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
+          <h3 className="mb-4 text-lg font-medium sm:mb-6">Por categoria</h3>
           {categoryData.length > 0 ? (
             <div className="flex flex-col gap-4">
               {categoryData.map((item) => {
@@ -326,11 +366,11 @@ const DashboardPage = () => {
                     key={item.categoryId ?? item.categoryName}
                     className="flex flex-col gap-1.5"
                   >
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="truncate font-medium">
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <span className="min-w-0 truncate font-medium">
                         {item.categoryName || 'Sem categoria'}
                       </span>
-                      <span className="text-muted-foreground shrink-0 text-xs">
+                      <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                         {formatCurrency(amount)} ({pct}%)
                       </span>
                     </div>
@@ -340,83 +380,125 @@ const DashboardPage = () => {
               })}
             </div>
           ) : (
-            <div className="text-muted-foreground flex h-[260px] items-center justify-center text-center text-sm">
+            <div className="text-muted-foreground flex min-h-[140px] items-center justify-center text-center text-sm lg:h-[260px]">
               <p>Nenhuma categoria movimentada ainda.</p>
             </div>
           )}
         </div>
       </div>
 
-      <div className="border-border bg-card text-card-foreground rounded-none border p-6">
-        <div className="mb-6 flex items-center justify-between">
+      <div className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
           <h3 className="text-lg font-medium">Lançamentos recentes</h3>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => navigate('/transactions')}
-            className="cursor-pointer"
+            className="shrink-0 cursor-pointer"
           >
             Ver todos
           </Button>
         </div>
 
-        <div className="overflow-x-auto">
-          {transactions.length > 0 ? (
-            <table className="w-full text-left text-sm">
-              <thead className="border-border bg-secondary text-muted-foreground border-b text-xs uppercase">
-                <tr>
-                  <th scope="col" className="px-6 py-4">
-                    Descrição
-                  </th>
-                  <th scope="col" className="px-6 py-4">
-                    Categoria
-                  </th>
-                  <th scope="col" className="px-6 py-4">
-                    Data
-                  </th>
-                  <th scope="col" className="px-6 py-4 text-right">
-                    Valor
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-border divide-y">
-                {transactions.map((t) => (
-                  <tr key={t.id} className="hover:bg-secondary/60">
-                    <td className="flex items-center gap-3 px-6 py-4 font-medium">
-                      {t.type === 'income' ? (
-                        <PlusCircle className="text-foreground size-5 shrink-0" />
-                      ) : (
-                        <MinusCircle className="text-muted-foreground size-5 shrink-0" />
-                      )}
-                      {t.description}
-                    </td>
-                    <td className="text-muted-foreground px-6 py-4">
-                      {t.categoryName || 'Sem categoria'}
-                    </td>
-                    <td className="text-muted-foreground px-6 py-4">
-                      {t.date}
-                    </td>
-                    <td
-                      className={`px-6 py-4 text-right font-semibold ${
-                        t.type === 'income'
-                          ? 'text-foreground'
-                          : 'text-muted-foreground'
-                      }`}
-                    >
-                      {t.type === 'income' ? '+' : '-'}{' '}
-                      {formatCurrency(t.value)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <div className="text-muted-foreground py-8 text-center text-sm">
-              <p>Nenhum lançamento registrado nesta carteira.</p>
+        {transactions.length > 0 ? (
+          <>
+            <div className="divide-border divide-y md:hidden">
+              {transactions.map((t) => (
+                <div
+                  key={t.id}
+                  className="flex items-start justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
+                >
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    {t.type === 'income' ? (
+                      <PlusCircle className="text-foreground mt-0.5 size-4 shrink-0" />
+                    ) : (
+                      <MinusCircle className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium break-words">
+                        {t.description}
+                      </p>
+                      <div className="text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+                        <span>{t.categoryName || 'Sem categoria'}</span>
+                        <span>{t.date}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums ${
+                      t.type === 'income'
+                        ? 'text-foreground'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
+                    {t.type === 'income' ? '+' : '-'} {formatCurrency(t.value)}
+                  </span>
+                </div>
+              ))}
             </div>
-          )}
-        </div>
+
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-sm">
+                <thead className="border-border bg-secondary text-muted-foreground border-b text-xs uppercase">
+                  <tr>
+                    <th scope="col" className="px-4 py-3.5 lg:px-6 lg:py-4">
+                      Descrição
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 lg:px-6 lg:py-4">
+                      Categoria
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 lg:px-6 lg:py-4">
+                      Data
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-4 py-3.5 text-right lg:px-6 lg:py-4"
+                    >
+                      Valor
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-border divide-y">
+                  {transactions.map((t) => (
+                    <tr key={t.id} className="hover:bg-secondary/60">
+                      <td className="px-4 py-3.5 font-medium lg:px-6 lg:py-4">
+                        <div className="flex items-center gap-3">
+                          {t.type === 'income' ? (
+                            <PlusCircle className="text-foreground size-5 shrink-0" />
+                          ) : (
+                            <MinusCircle className="text-muted-foreground size-5 shrink-0" />
+                          )}
+                          <span>{t.description}</span>
+                        </div>
+                      </td>
+                      <td className="text-muted-foreground px-4 py-3.5 lg:px-6 lg:py-4">
+                        {t.categoryName || 'Sem categoria'}
+                      </td>
+                      <td className="text-muted-foreground px-4 py-3.5 whitespace-nowrap lg:px-6 lg:py-4">
+                        {t.date}
+                      </td>
+                      <td
+                        className={`px-4 py-3.5 text-right font-semibold whitespace-nowrap tabular-nums lg:px-6 lg:py-4 ${
+                          t.type === 'income'
+                            ? 'text-foreground'
+                            : 'text-muted-foreground'
+                        }`}
+                      >
+                        {t.type === 'income' ? '+' : '-'}{' '}
+                        {formatCurrency(t.value)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ) : (
+          <div className="text-muted-foreground py-8 text-center text-sm">
+            <p>Nenhum lançamento registrado nesta carteira.</p>
+          </div>
+        )}
       </div>
     </div>
   );
