@@ -5,6 +5,14 @@ import WalletService from '@/services/WalletService';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import AlertMessage from '@/components/ui/AlertMessage';
 
 const ROLE_LABELS = {
@@ -439,17 +447,26 @@ const WalletsPage = () => {
                 <Label htmlFor="invite-role" className="text-muted-foreground">
                   Permissão
                 </Label>
-                <select
-                  id="invite-role"
+                <Select
                   value={inviteForm.role}
-                  onChange={(e) =>
-                    setInviteForm({ ...inviteForm, role: e.target.value })
+                  onValueChange={(value) =>
+                    setInviteForm({ ...inviteForm, role: value })
                   }
-                  className="border-input bg-background text-foreground h-9 w-full rounded-none border px-2.5 text-sm outline-none"
                 >
-                  <option value="EDITOR">Editor (lança e edita)</option>
-                  <option value="VIEWER">Visualizador (somente leitura)</option>
-                </select>
+                  <SelectTrigger id="invite-role">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="EDITOR">
+                        Editor (lança e edita)
+                      </SelectItem>
+                      <SelectItem value="VIEWER">
+                        Visualizador (somente leitura)
+                      </SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="flex items-end">
@@ -487,17 +504,28 @@ const WalletsPage = () => {
 
                     <div className="flex items-center justify-between gap-2">
                       {isSelectedOwner && m.role !== 'OWNER' ? (
-                        <select
+                        <Select
                           value={m.role}
-                          onChange={(e) =>
-                            handleUpdateRole(m.userId, e.target.value)
+                          onValueChange={(value) =>
+                            handleUpdateRole(m.userId, value)
                           }
-                          aria-label={`Permissão de ${m.username}`}
-                          className="border-input bg-background text-foreground h-8 flex-1 rounded-none border px-2 text-xs outline-none"
                         >
-                          <option value="EDITOR">Editor</option>
-                          <option value="VIEWER">Visualizador</option>
-                        </select>
+                          <SelectTrigger
+                            size="sm"
+                            aria-label={`Permissão de ${m.username}`}
+                            className="flex-1"
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectGroup>
+                              <SelectItem value="EDITOR">Editor</SelectItem>
+                              <SelectItem value="VIEWER">
+                                Visualizador
+                              </SelectItem>
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
                       ) : (
                         <span className="border-border bg-secondary text-foreground border px-2 py-0.5 text-xs">
                           {ROLE_LABELS[m.role] || m.role}
@@ -541,17 +569,28 @@ const WalletsPage = () => {
                         </td>
                         <td className="px-4 py-3">
                           {isSelectedOwner && m.role !== 'OWNER' ? (
-                            <select
+                            <Select
                               value={m.role}
-                              onChange={(e) =>
-                                handleUpdateRole(m.userId, e.target.value)
+                              onValueChange={(value) =>
+                                handleUpdateRole(m.userId, value)
                               }
-                              aria-label={`Permissão de ${m.username}`}
-                              className="border-input bg-background text-foreground h-8 rounded-none border px-2 text-xs outline-none"
                             >
-                              <option value="EDITOR">Editor</option>
-                              <option value="VIEWER">Visualizador</option>
-                            </select>
+                              <SelectTrigger
+                                size="sm"
+                                aria-label={`Permissão de ${m.username}`}
+                                className="w-36"
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectGroup>
+                                  <SelectItem value="EDITOR">Editor</SelectItem>
+                                  <SelectItem value="VIEWER">
+                                    Visualizador
+                                  </SelectItem>
+                                </SelectGroup>
+                              </SelectContent>
+                            </Select>
                           ) : (
                             <span className="border-border bg-secondary text-foreground border px-2 py-0.5 text-xs">
                               {ROLE_LABELS[m.role] || m.role}

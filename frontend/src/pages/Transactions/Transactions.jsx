@@ -15,6 +15,15 @@ import AiService from '@/services/AiService';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { DatePicker } from '@/components/ui/date-picker';
 import AlertMessage from '@/components/ui/AlertMessage';
 
 const MONOCHROME_COLORS = [
@@ -474,21 +483,26 @@ const TransactionsPage = () => {
                   <Label htmlFor="tx-type" className="text-muted-foreground">
                     Tipo
                   </Label>
-                  <select
-                    id="tx-type"
+                  <Select
                     value={txForm.type}
-                    onChange={(e) =>
+                    onValueChange={(value) =>
                       setTxForm({
                         ...txForm,
-                        type: e.target.value,
+                        type: value,
                         categoryId: '',
                       })
                     }
-                    className="border-input bg-background text-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-none border px-2.5 text-sm outline-none focus-visible:ring-3"
                   >
-                    <option value="EXPENSE">Despesa</option>
-                    <option value="INCOME">Receita</option>
-                  </select>
+                    <SelectTrigger id="tx-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="EXPENSE">Despesa</SelectItem>
+                        <SelectItem value="INCOME">Receita</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="flex flex-col gap-2">
@@ -513,14 +527,11 @@ const TransactionsPage = () => {
                   <Label htmlFor="tx-date" className="text-muted-foreground">
                     Data
                   </Label>
-                  <Input
+                  <DatePicker
                     id="tx-date"
-                    type="date"
                     value={txForm.date}
-                    onChange={(e) =>
-                      setTxForm({ ...txForm, date: e.target.value })
-                    }
-                    required
+                    onChange={(date) => setTxForm({ ...txForm, date })}
+                    allowClear={false}
                   />
                 </div>
 
@@ -531,21 +542,29 @@ const TransactionsPage = () => {
                   >
                     Categoria
                   </Label>
-                  <select
-                    id="tx-category"
-                    value={txForm.categoryId}
-                    onChange={(e) =>
-                      setTxForm({ ...txForm, categoryId: e.target.value })
+                  <Select
+                    value={txForm.categoryId || '__NONE__'}
+                    onValueChange={(value) =>
+                      setTxForm({
+                        ...txForm,
+                        categoryId: value === '__NONE__' ? '' : value,
+                      })
                     }
-                    className="border-input bg-background text-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-none border px-2.5 text-sm outline-none focus-visible:ring-3"
                   >
-                    <option value="">Sem categoria</option>
-                    {filteredCategoriesForTxForm.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger id="tx-category">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="__NONE__">Sem categoria</SelectItem>
+                        {filteredCategoriesForTxForm.map((cat) => (
+                          <SelectItem key={cat.id} value={String(cat.id)}>
+                            {cat.name}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-1">
@@ -607,18 +626,26 @@ const TransactionsPage = () => {
                 <Label htmlFor="filter-type" className="text-muted-foreground">
                   Tipo
                 </Label>
-                <select
-                  id="filter-type"
-                  value={filters.type}
-                  onChange={(e) =>
-                    setFilters({ ...filters, type: e.target.value })
+                <Select
+                  value={filters.type || '__ALL__'}
+                  onValueChange={(value) =>
+                    setFilters({
+                      ...filters,
+                      type: value === '__ALL__' ? '' : value,
+                    })
                   }
-                  className="border-input bg-background text-foreground h-9 w-full rounded-none border px-2.5 text-sm outline-none"
                 >
-                  <option value="">Todos</option>
-                  <option value="INCOME">Receitas</option>
-                  <option value="EXPENSE">Despesas</option>
-                </select>
+                  <SelectTrigger id="filter-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="__ALL__">Todos</SelectItem>
+                      <SelectItem value="INCOME">Receitas</SelectItem>
+                      <SelectItem value="EXPENSE">Despesas</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -628,33 +655,40 @@ const TransactionsPage = () => {
                 >
                   Categoria
                 </Label>
-                <select
-                  id="filter-category"
-                  value={filters.categoryId}
-                  onChange={(e) =>
-                    setFilters({ ...filters, categoryId: e.target.value })
+                <Select
+                  value={filters.categoryId || '__ALL__'}
+                  onValueChange={(value) =>
+                    setFilters({
+                      ...filters,
+                      categoryId: value === '__ALL__' ? '' : value,
+                    })
                   }
-                  className="border-input bg-background text-foreground h-9 w-full rounded-none border px-2.5 text-sm outline-none"
                 >
-                  <option value="">Todas</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="filter-category">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="__ALL__">Todas</SelectItem>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat.id} value={String(cat.id)}>
+                          {cat.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="filter-start" className="text-muted-foreground">
                   Data inicial
                 </Label>
-                <Input
+                <DatePicker
                   id="filter-start"
-                  type="date"
                   value={filters.startDate}
-                  onChange={(e) =>
-                    setFilters({ ...filters, startDate: e.target.value })
+                  onChange={(startDate) =>
+                    setFilters({ ...filters, startDate })
                   }
                 />
               </div>
@@ -663,13 +697,10 @@ const TransactionsPage = () => {
                 <Label htmlFor="filter-end" className="text-muted-foreground">
                   Data final
                 </Label>
-                <Input
+                <DatePicker
                   id="filter-end"
-                  type="date"
                   value={filters.endDate}
-                  onChange={(e) =>
-                    setFilters({ ...filters, endDate: e.target.value })
-                  }
+                  onChange={(endDate) => setFilters({ ...filters, endDate })}
                 />
               </div>
 
@@ -932,37 +963,54 @@ const TransactionsPage = () => {
                 <Label htmlFor="cat-type" className="text-muted-foreground">
                   Tipo
                 </Label>
-                <select
-                  id="cat-type"
+                <Select
                   value={categoryForm.type}
-                  onChange={(e) =>
-                    setCategoryForm({ ...categoryForm, type: e.target.value })
+                  onValueChange={(value) =>
+                    setCategoryForm({ ...categoryForm, type: value })
                   }
-                  className="border-input bg-background text-foreground h-9 w-full rounded-none border px-2.5 text-sm outline-none"
                 >
-                  <option value="EXPENSE">Despesa</option>
-                  <option value="INCOME">Receita</option>
-                </select>
+                  <SelectTrigger id="cat-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="EXPENSE">Despesa</SelectItem>
+                      <SelectItem value="INCOME">Receita</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="flex flex-col gap-2">
                 <Label htmlFor="cat-color" className="text-muted-foreground">
                   Tom
                 </Label>
-                <select
-                  id="cat-color"
+                <Select
                   value={categoryForm.color}
-                  onChange={(e) =>
-                    setCategoryForm({ ...categoryForm, color: e.target.value })
+                  onValueChange={(value) =>
+                    setCategoryForm({ ...categoryForm, color: value })
                   }
-                  className="border-input bg-background text-foreground h-9 w-full rounded-none border px-2.5 text-sm outline-none"
                 >
-                  {MONOCHROME_COLORS.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="cat-color">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {MONOCHROME_COLORS.map((c) => (
+                        <SelectItem key={c.value} value={c.value}>
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="border-border inline-block size-3 shrink-0 border"
+                              style={{ backgroundColor: c.value }}
+                            />
+                            {c.label}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="flex gap-2 pt-2">

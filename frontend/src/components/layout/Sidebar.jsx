@@ -23,6 +23,14 @@ import {
   SheetDescription,
   SheetTitle,
 } from '@/components/ui/sheet';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const ROLE_LABELS = {
   OWNER: 'Proprietário',
@@ -88,18 +96,26 @@ const Sidebar = ({ wallets = [], activeWallet = null, onSelectWallet }) => {
           >
             Carteira ativa
           </label>
-          <select
-            id={`${idPrefix}-active-wallet-select`}
-            value={activeWallet?.id ?? ''}
-            onChange={(e) => onSelectWallet?.(e.target.value)}
-            className="border-sidebar-border bg-background text-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-none border px-2 text-sm outline-none focus-visible:ring-3"
+          <Select
+            value={activeWallet ? String(activeWallet.id) : ''}
+            onValueChange={(value) => onSelectWallet?.(value)}
           >
-            {wallets.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              id={`${idPrefix}-active-wallet-select`}
+              className="border-sidebar-border"
+            >
+              <SelectValue placeholder="Selecione uma carteira" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {wallets.map((w) => (
+                  <SelectItem key={w.id} value={String(w.id)}>
+                    {w.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
           {activeWallet?.role && (
             <p className="text-muted-foreground mt-1.5 text-xs">
               Papel: {ROLE_LABELS[activeWallet.role] || activeWallet.role}

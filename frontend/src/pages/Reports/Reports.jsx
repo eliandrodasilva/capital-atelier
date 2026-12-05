@@ -12,8 +12,16 @@ import ReportService from '@/services/ReportService';
 import CategoryService from '@/services/CategoryService';
 import AiService from '@/services/AiService';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Progress } from '@/components/ui/progress';
 import AlertMessage from '@/components/ui/AlertMessage';
 
@@ -298,50 +306,65 @@ const ReportsPage = () => {
             <Label htmlFor="rep-type" className="text-muted-foreground">
               Tipo
             </Label>
-            <select
-              id="rep-type"
-              value={filters.type}
-              onChange={(e) => setFilters({ ...filters, type: e.target.value })}
-              className="border-input bg-background text-foreground h-9 w-full rounded-none border px-2.5 text-sm outline-none"
+            <Select
+              value={filters.type || '__ALL__'}
+              onValueChange={(value) =>
+                setFilters({
+                  ...filters,
+                  type: value === '__ALL__' ? '' : value,
+                })
+              }
             >
-              <option value="">Todos</option>
-              <option value="INCOME">Receitas</option>
-              <option value="EXPENSE">Despesas</option>
-            </select>
+              <SelectTrigger id="rep-type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="__ALL__">Todos</SelectItem>
+                  <SelectItem value="INCOME">Receitas</SelectItem>
+                  <SelectItem value="EXPENSE">Despesas</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="rep-category" className="text-muted-foreground">
               Categoria
             </Label>
-            <select
-              id="rep-category"
-              value={filters.categoryId}
-              onChange={(e) =>
-                setFilters({ ...filters, categoryId: e.target.value })
+            <Select
+              value={filters.categoryId || '__ALL__'}
+              onValueChange={(value) =>
+                setFilters({
+                  ...filters,
+                  categoryId: value === '__ALL__' ? '' : value,
+                })
               }
-              className="border-input bg-background text-foreground h-9 w-full rounded-none border px-2.5 text-sm outline-none"
             >
-              <option value="">Todas</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="rep-category">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="__ALL__">Todas</SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat.id} value={String(cat.id)}>
+                      {cat.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="rep-start" className="text-muted-foreground">
               Data inicial
             </Label>
-            <Input
+            <DatePicker
               id="rep-start"
-              type="date"
               value={filters.startDate}
-              onChange={(e) =>
-                setFilters({ ...filters, startDate: e.target.value })
-              }
+              onChange={(startDate) => setFilters({ ...filters, startDate })}
             />
           </div>
 
@@ -349,13 +372,10 @@ const ReportsPage = () => {
             <Label htmlFor="rep-end" className="text-muted-foreground">
               Data final
             </Label>
-            <Input
+            <DatePicker
               id="rep-end"
-              type="date"
               value={filters.endDate}
-              onChange={(e) =>
-                setFilters({ ...filters, endDate: e.target.value })
-              }
+              onChange={(endDate) => setFilters({ ...filters, endDate })}
             />
           </div>
         </div>
