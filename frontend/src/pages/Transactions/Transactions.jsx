@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import {
   Pencil,
   Trash2,
   PlusCircle,
   MinusCircle,
   Loader2,
-  X,
+  Plus,
   Sparkles,
 } from 'lucide-react';
 import TransactionService from '@/services/TransactionService';
@@ -24,6 +24,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { DatePicker } from '@/components/ui/date-picker';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import AlertMessage from '@/components/ui/AlertMessage';
 
 const MONOCHROME_COLORS = [
@@ -38,6 +46,8 @@ function getTodayIso() {
 }
 
 const TransactionsPage = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { activeWallet, loadingWallets, canEdit, realtimeVersion } =
     useOutletContext();
 
@@ -61,7 +71,9 @@ const TransactionsPage = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const [showTxForm, setShowTxForm] = useState(false);
+  const [txDialogOpen, setTxDialogOpen] = useState(() =>
+    Boolean(location.state?.openNewTx)
+  );
   const [editingTxId, setEditingTxId] = useState(null);
   const [txForm, setTxForm] = useState({
     type: 'EXPENSE',
@@ -70,8 +82,19 @@ const TransactionsPage = () => {
     date: getTodayIso(),
     categoryId: '',
   });
+  const [txDialogError, setTxDialogError] = useState('');
+  const [txDialogSuccess, setTxDialogSuccess] = useState('');
   const [savingTx, setSavingTx] = useState(false);
   const [suggestingCategory, setSuggestingCategory] = useState(false);
+
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (location.state?.openNewTx) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.pathname, location.state, navigate]);
 
   const [editingCategoryId, setEditingCategoryId] = useState(null);
   const [categoryForm, setCategoryForm] = useState({
@@ -199,6 +222,8 @@ const TransactionsPage = () => {
 
   const resetTxForm = () => {
     setEditingTxId(null);
+    setTxDialogError('');
+    setTxDialogSuccess('');
     setTxForm({
       type: 'EXPENSE',
       amount: '',
@@ -206,12 +231,26 @@ const TransactionsPage = () => {
       date: getTodayIso(),
       categoryId: '',
     });
-    setShowTxForm(false);
+    setTxDialogOpen(false);
+  };
+
+  const handleOpenCreateTx = () => {
+    setEditingTxId(null);
+    setTxDialogError('');
+    setTxDialogSuccess('');
+    setTxForm({
+      type: 'EXPENSE',
+      amount: '',
+      description: '',
+      date: getTodayIso(),
+      categoryId: '',
+    });
+    setTxDialogOpen(true);
   };
 
   const handleOpenEditTx = (tx) => {
-    setError('');
-    setSuccess('');
+    setTxDialogError('');
+    setTxDialogSuccess('');
     setEditingTxId(tx.id);
     setTxForm({
       type: tx.type,
@@ -220,16 +259,24 @@ const TransactionsPage = () => {
       date: tx.date || getTodayIso(),
       categoryId: tx.categoryId ? String(tx.categoryId) : '',
     });
-    setShowTxForm(true);
+    setTxDialogOpen(true);
+  };
+
+  const handleTxDialogChange = (open) => {
+    if (!open && !savingTx) {
+      resetTxForm();
+      return;
+    }
+    setTxDialogOpen(open);
   };
 
   const handleSuggestCategory = async () => {
     if (!activeWallet) return;
-    setError('');
-    setSuccess('');
+    setTxDialogError('');
+    setTxDialogSuccess('');
 
     if (!txForm.description.trim()) {
-      setError('Digite uma descrição antes de pedir sugestão da IA.');
+      setTxDialogError('Digite uma descrição antes de pedir sugestão da IA.');
       return;
     }
 
@@ -244,12 +291,12 @@ const TransactionsPage = () => {
           ...prev,
           categoryId: String(res.data.categoryId),
         }));
-        setSuccess(
+        setTxDialogSuccess(
           `Categoria sugerida pela IA: ${res.data.categoryName}. ${res.data.reason || ''}`
         );
       }
     } catch (err) {
-      setError(
+      setTxDialogError(
         err?.response?.data?.message ||
           'Não foi possível sugerir a categoria com IA.'
       );
@@ -262,16 +309,18 @@ const TransactionsPage = () => {
     e.preventDefault();
     if (!activeWallet) return;
 
+    setTxDialogError('');
+    setTxDialogSuccess('');
     setError('');
     setSuccess('');
 
     const parsedAmount = Number(txForm.amount);
     if (!parsedAmount || parsedAmount < 0.01) {
-      setError('Informe um valor maior que zero.');
+      setTxDialogError('Informe um valor maior que zero.');
       return;
     }
     if (!txForm.date) {
-      setError('Informe a data da transação.');
+      setTxDialogError('Informe a data da transação.');
       return;
     }
 
@@ -296,7 +345,7 @@ const TransactionsPage = () => {
       resetTxForm();
       await loadTransactions(pageInfo.page);
     } catch (err) {
-      setError(
+      setTxDialogError(
         err?.response?.data?.message || 'Não foi possível salvar a transação.'
       );
     } finally {
@@ -304,18 +353,34 @@ const TransactionsPage = () => {
     }
   };
 
-  const handleDeleteTx = async (id) => {
-    if (!activeWallet) return;
+  const handleConfirmDelete = async () => {
+    if (!confirmDelete) return;
+
     setError('');
     setSuccess('');
+    setDeleting(true);
     try {
-      await TransactionService.delete(activeWallet.id, id);
-      setSuccess('Transação excluída com sucesso.');
-      await loadTransactions(pageInfo.page);
+      if (confirmDelete.type === 'transaction' && activeWallet) {
+        await TransactionService.delete(activeWallet.id, confirmDelete.item.id);
+        setSuccess('Transação excluída com sucesso.');
+        setConfirmDelete(null);
+        await loadTransactions(pageInfo.page);
+      } else if (confirmDelete.type === 'category') {
+        await CategoryService.delete(confirmDelete.item.id);
+        setSuccess('Categoria excluída com sucesso.');
+        setConfirmDelete(null);
+        await loadCategories();
+      }
     } catch (err) {
       setError(
-        err?.response?.data?.message || 'Não foi possível excluir a transação.'
+        err?.response?.data?.message ||
+          (confirmDelete.type === 'transaction'
+            ? 'Não foi possível excluir a transação.'
+            : 'Não foi possível excluir a categoria (ela pode estar em uso).')
       );
+      setConfirmDelete(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -377,21 +442,6 @@ const TransactionsPage = () => {
     }
   };
 
-  const handleDeleteCategory = async (id) => {
-    setError('');
-    setSuccess('');
-    try {
-      await CategoryService.delete(id);
-      setSuccess('Categoria excluída com sucesso.');
-      await loadCategories();
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          'Não foi possível excluir a categoria (ela pode estar em uso).'
-      );
-    }
-  };
-
   const filteredCategoriesForTxForm = categories.filter(
     (c) => c.type === txForm.type
   );
@@ -430,23 +480,10 @@ const TransactionsPage = () => {
           {activeTab === 'transactions' && canEdit && (
             <Button
               type="button"
-              onClick={() => {
-                if (showTxForm && !editingTxId) {
-                  resetTxForm();
-                } else {
-                  setEditingTxId(null);
-                  setTxForm({
-                    type: 'EXPENSE',
-                    amount: '',
-                    description: '',
-                    date: getTodayIso(),
-                    categoryId: '',
-                  });
-                  setShowTxForm(true);
-                }
-              }}
+              onClick={handleOpenCreateTx}
               className="w-full cursor-pointer sm:w-auto"
             >
+              <Plus data-icon="inline-start" />
               Nova transação
             </Button>
           )}
@@ -458,168 +495,6 @@ const TransactionsPage = () => {
 
       {activeTab === 'transactions' ? (
         <>
-          {showTxForm && canEdit && (
-            <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <h2 className="text-lg font-medium">
-                  {editingTxId ? 'Editar transação' : 'Nova transação'}
-                </h2>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={resetTxForm}
-                  aria-label="Fechar formulário"
-                >
-                  <X />
-                </Button>
-              </div>
-
-              <form
-                onSubmit={handleSubmitTx}
-                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
-              >
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="tx-type" className="text-muted-foreground">
-                    Tipo
-                  </Label>
-                  <Select
-                    value={txForm.type}
-                    onValueChange={(value) =>
-                      setTxForm({
-                        ...txForm,
-                        type: value,
-                        categoryId: '',
-                      })
-                    }
-                  >
-                    <SelectTrigger id="tx-type">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="EXPENSE">Despesa</SelectItem>
-                        <SelectItem value="INCOME">Receita</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="tx-amount" className="text-muted-foreground">
-                    Valor (R$)
-                  </Label>
-                  <Input
-                    id="tx-amount"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    value={txForm.amount}
-                    onChange={(e) =>
-                      setTxForm({ ...txForm, amount: e.target.value })
-                    }
-                    placeholder="0.00"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="tx-date" className="text-muted-foreground">
-                    Data
-                  </Label>
-                  <DatePicker
-                    id="tx-date"
-                    value={txForm.date}
-                    onChange={(date) => setTxForm({ ...txForm, date })}
-                    allowClear={false}
-                  />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <Label
-                    htmlFor="tx-category"
-                    className="text-muted-foreground"
-                  >
-                    Categoria
-                  </Label>
-                  <Select
-                    value={txForm.categoryId || '__NONE__'}
-                    onValueChange={(value) =>
-                      setTxForm({
-                        ...txForm,
-                        categoryId: value === '__NONE__' ? '' : value,
-                      })
-                    }
-                  >
-                    <SelectTrigger id="tx-category">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="__NONE__">Sem categoria</SelectItem>
-                        {filteredCategoriesForTxForm.map((cat) => (
-                          <SelectItem key={cat.id} value={String(cat.id)}>
-                            {cat.name}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-1">
-                  <Label
-                    htmlFor="tx-description"
-                    className="text-muted-foreground"
-                  >
-                    Descrição
-                  </Label>
-                  <Input
-                    id="tx-description"
-                    type="text"
-                    value={txForm.description}
-                    onChange={(e) =>
-                      setTxForm({ ...txForm, description: e.target.value })
-                    }
-                    placeholder="Ex.: Supermercado"
-                  />
-                </div>
-
-                <div className="flex flex-col-reverse gap-2 sm:col-span-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end lg:col-span-5">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={suggestingCategory || !txForm.description.trim()}
-                    onClick={handleSuggestCategory}
-                    className="w-full cursor-pointer sm:w-auto"
-                  >
-                    <Sparkles data-icon="inline-start" />
-                    {suggestingCategory ? 'Sugerindo...' : 'Sugerir categoria'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={resetTxForm}
-                    className="w-full cursor-pointer sm:w-auto"
-                  >
-                    Cancelar
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={savingTx}
-                    className="w-full cursor-pointer sm:w-auto"
-                  >
-                    {savingTx
-                      ? 'Salvando...'
-                      : editingTxId
-                        ? 'Atualizar'
-                        : 'Adicionar'}
-                  </Button>
-                </div>
-              </form>
-            </section>
-          )}
-
           <section className="border-border bg-card text-card-foreground rounded-none border p-4 sm:p-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <div className="flex flex-col gap-1.5">
@@ -798,7 +673,12 @@ const TransactionsPage = () => {
                                 type="button"
                                 variant="ghost"
                                 size="icon-sm"
-                                onClick={() => handleDeleteTx(t.id)}
+                                onClick={() =>
+                                  setConfirmDelete({
+                                    type: 'transaction',
+                                    item: t,
+                                  })
+                                }
                                 aria-label="Excluir transação"
                               >
                                 <Trash2 />
@@ -880,7 +760,12 @@ const TransactionsPage = () => {
                                     type="button"
                                     variant="ghost"
                                     size="icon-sm"
-                                    onClick={() => handleDeleteTx(t.id)}
+                                    onClick={() =>
+                                      setConfirmDelete({
+                                        type: 'transaction',
+                                        item: t,
+                                      })
+                                    }
                                     aria-label="Excluir transação"
                                   >
                                     <Trash2 />
@@ -1080,7 +965,9 @@ const TransactionsPage = () => {
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                        onClick={() => handleDeleteCategory(cat.id)}
+                        onClick={() =>
+                          setConfirmDelete({ type: 'category', item: cat })
+                        }
                         aria-label="Excluir categoria"
                       >
                         <Trash2 />
@@ -1097,6 +984,212 @@ const TransactionsPage = () => {
           </section>
         </div>
       )}
+
+      {canEdit && (
+        <Dialog open={txDialogOpen} onOpenChange={handleTxDialogChange}>
+          <DialogContent
+            showCloseButton={!savingTx}
+            className="w-[min(calc(100vw-2rem),32rem)]"
+          >
+            <DialogHeader>
+              <DialogTitle>
+                {editingTxId ? 'Editar transação' : 'Nova transação'}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                {editingTxId
+                  ? 'Atualize os dados do lançamento selecionado.'
+                  : 'Preencha os dados para registrar um novo lançamento.'}
+              </DialogDescription>
+            </DialogHeader>
+
+            <form onSubmit={handleSubmitTx} className="flex flex-col gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="tx-type" className="text-muted-foreground">
+                    Tipo
+                  </Label>
+                  <Select
+                    value={txForm.type}
+                    onValueChange={(value) =>
+                      setTxForm({
+                        ...txForm,
+                        type: value,
+                        categoryId: '',
+                      })
+                    }
+                  >
+                    <SelectTrigger id="tx-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="EXPENSE">Despesa</SelectItem>
+                        <SelectItem value="INCOME">Receita</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="tx-amount" className="text-muted-foreground">
+                    Valor (R$)
+                  </Label>
+                  <Input
+                    id="tx-amount"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    value={txForm.amount}
+                    onChange={(e) =>
+                      setTxForm({ ...txForm, amount: e.target.value })
+                    }
+                    placeholder="0.00"
+                    required
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="tx-date" className="text-muted-foreground">
+                    Data
+                  </Label>
+                  <DatePicker
+                    id="tx-date"
+                    value={txForm.date}
+                    onChange={(date) => setTxForm({ ...txForm, date })}
+                    allowClear={false}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <Label
+                    htmlFor="tx-category"
+                    className="text-muted-foreground"
+                  >
+                    Categoria
+                  </Label>
+                  <Select
+                    value={txForm.categoryId || '__NONE__'}
+                    onValueChange={(value) =>
+                      setTxForm({
+                        ...txForm,
+                        categoryId: value === '__NONE__' ? '' : value,
+                      })
+                    }
+                  >
+                    <SelectTrigger id="tx-category">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="__NONE__">Sem categoria</SelectItem>
+                        {filteredCategoriesForTxForm.map((cat) => (
+                          <SelectItem key={cat.id} value={String(cat.id)}>
+                            {cat.name}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex flex-col gap-2 sm:col-span-2">
+                  <Label
+                    htmlFor="tx-description"
+                    className="text-muted-foreground"
+                  >
+                    Descrição
+                  </Label>
+                  <Input
+                    id="tx-description"
+                    type="text"
+                    value={txForm.description}
+                    onChange={(e) =>
+                      setTxForm({ ...txForm, description: e.target.value })
+                    }
+                    placeholder="Ex.: Supermercado"
+                  />
+                </div>
+              </div>
+
+              <AlertMessage message={txDialogError} variant="error" />
+              <AlertMessage message={txDialogSuccess} variant="success" />
+
+              <DialogFooter className="pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={suggestingCategory || !txForm.description.trim()}
+                  onClick={handleSuggestCategory}
+                  className="sm:mr-auto"
+                >
+                  <Sparkles data-icon="inline-start" />
+                  {suggestingCategory ? 'Sugerindo...' : 'Sugerir categoria'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={savingTx}
+                  onClick={resetTxForm}
+                >
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={savingTx}>
+                  {savingTx
+                    ? 'Salvando...'
+                    : editingTxId
+                      ? 'Salvar'
+                      : 'Adicionar'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      <Dialog
+        open={Boolean(confirmDelete)}
+        onOpenChange={(open) => {
+          if (!open && !deleting) {
+            setConfirmDelete(null);
+          }
+        }}
+      >
+        <DialogContent showCloseButton={!deleting}>
+          <DialogHeader>
+            <DialogTitle>
+              {confirmDelete?.type === 'transaction'
+                ? 'Excluir transação'
+                : 'Excluir categoria'}
+            </DialogTitle>
+            <DialogDescription>
+              {confirmDelete?.type === 'transaction'
+                ? `O lançamento "${confirmDelete.item.description || confirmDelete.item.categoryName || 'Lançamento'}" (${formatCurrency(confirmDelete.item.amount)}) será excluído permanentemente.`
+                : confirmDelete?.type === 'category'
+                  ? `A categoria "${confirmDelete.item.name}" será excluída permanentemente.`
+                  : ''}
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={deleting}
+              onClick={() => setConfirmDelete(null)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deleting}
+              onClick={handleConfirmDelete}
+            >
+              {deleting ? 'Excluindo...' : 'Excluir'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

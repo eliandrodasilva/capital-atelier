@@ -213,7 +213,9 @@ const DashboardPage = () => {
           {canEdit && (
             <Button
               type="button"
-              onClick={() => navigate('/transactions')}
+              onClick={() =>
+                navigate('/transactions', { state: { openNewTx: true } })
+              }
               className="flex-1 cursor-pointer sm:flex-initial"
             >
               Nova transação
