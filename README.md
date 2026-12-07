@@ -2,7 +2,7 @@
 
 Sistema de **Gestão Financeira Pessoal e Compartilhada** desenvolvido com **React + Vite + Tailwind CSS + shadcn/ui** no frontend e **Spring Boot + JPA/Hibernate + MySQL** no backend.
 
-O projeto adota uma identidade visual minimalista, monocromática e geométrica (`0px` de border-radius, interações instantâneas, tema Claro/Escuro e ícone autoral `CA`).
+O projeto adota uma identidade visual minimalista, monocromática e geométrica (`0px` de border-radius, tema Claro/Escuro, transições padronizadas em modais e overlays e ícone autoral `CA`).
 
 ---
 
@@ -120,4 +120,4 @@ npm run build
 1. **SSE (`SseEmitter`) sobre HTTP em vez de WebSocket/STOMP:** oferece atualização unidirecional em tempo real do servidor para clientes da carteira compartilhada com menor sobrecarga, reconexão simples e maior estabilidade em proxies de hospedagem gratuita. A assinatura utiliza `fetch` + `ReadableStream` com cabeçalho `Authorization: Bearer`, evitando trafegar JWT na query string.
 2. **IA via `RestClient` no backend:** mantém a `GEMINI_API_KEY` protegida no servidor, limita a exposição de dados pessoais no prompt e entrega respostas JSON estruturadas sob demanda.
 3. **Seeder com tabela `seed_executions`:** garante execução única atômica mesmo após alterações nos registros demo durante testes ou apresentações.
-4. **Design System monocromático e geométrico:** tokens semânticos Light/Dark em Tailwind v4 (`src/index.css`), cantos retos (`0px`) e remoção de animações decorativas para priorizar legibilidade e velocidade percebida.
+4. **Design System monocromático e geométrico:** tokens semânticos Light/Dark em Tailwind v4 (`src/index.css`), cantos retos (`0px`) e animações padronizadas em modais, drawers e overlays (com suporte a `prefers-reduced-motion`).
