@@ -11,6 +11,7 @@ import ReportsPage from './pages/Reports/Reports';
 import SettingsPage from './pages/Settings/Settings';
 import ProfilePage from './pages/Profile/Profile';
 import ChangePasswordPage from './pages/Profile/ChangePassword';
+import { Toaster } from './components/ui/toaster';
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
           />
         </Route>
       </Routes>
+      <Toaster />
     </BrowserRouter>
   );
 }
