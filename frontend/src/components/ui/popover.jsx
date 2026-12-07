@@ -24,7 +24,7 @@ function PopoverContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          'border-border bg-popover text-popover-foreground z-50 w-72 rounded-none border p-3 text-sm shadow-[0_8px_24px_rgb(0_0_0_/_0.08)] outline-none',
+          'ui-popover-motion border-border bg-popover text-popover-foreground z-50 w-72 rounded-none border p-3 text-sm shadow-[0_8px_24px_rgb(0_0_0_/_0.08)] outline-none',
           className
         )}
         {...props}

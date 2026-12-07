@@ -85,7 +85,7 @@ function SelectContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'border-border bg-popover text-popover-foreground relative z-50 max-h-(--radix-select-content-available-height) min-w-36 overflow-x-hidden overflow-y-auto rounded-none border shadow-[0_8px_24px_rgb(0_0_0_/_0.08)] outline-none',
+          'ui-popover-motion border-border bg-popover text-popover-foreground relative z-50 max-h-(--radix-select-content-available-height) min-w-36 overflow-x-hidden overflow-y-auto rounded-none border shadow-[0_8px_24px_rgb(0_0_0_/_0.08)] outline-none',
           className
         )}
         {...props}

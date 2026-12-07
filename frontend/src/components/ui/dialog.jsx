@@ -23,7 +23,10 @@ function DialogOverlay({ className, ...props }) {
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn('modal-fade fixed inset-0 z-50 bg-black/50', className)}
+      className={cn(
+        'ui-overlay-blur fixed inset-0 z-50 bg-black/45',
+        className
+      )}
       {...props}
     />
   );
@@ -41,7 +44,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'modal-fade border-border bg-popover text-popover-foreground fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-2rem),28rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-none border p-5 shadow-[0_8px_24px_rgb(0_0_0_/_0.08)] outline-none sm:p-6',
+          'ui-dialog-motion border-border bg-popover text-popover-foreground fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-2rem),28rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-none border p-5 shadow-[0_8px_24px_rgb(0_0_0_/_0.08)] outline-none sm:p-6',
           className
         )}
         {...props}
