@@ -103,6 +103,7 @@ const ChangePasswordPage = () => {
                 type={showOldPassword ? 'text' : 'password'}
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
+                placeholder="••••••••"
                 className="pr-10 pl-10"
               />
               <button
@@ -135,6 +136,7 @@ const ChangePasswordPage = () => {
                 type={showNewPassword ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Mínimo 6 caracteres"
                 className="pr-10 pl-10"
               />
               <button
@@ -166,6 +168,7 @@ const ChangePasswordPage = () => {
                 type={showConfirmPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="••••••••"
                 className="pr-10 pl-10"
               />
               <button

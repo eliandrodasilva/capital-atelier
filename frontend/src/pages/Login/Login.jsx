@@ -134,6 +134,7 @@ const LoginPage = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={credentials.password}
                   onChange={handleChange}
+                  placeholder="••••••••"
                   className="pr-10 pl-10"
                 />
 

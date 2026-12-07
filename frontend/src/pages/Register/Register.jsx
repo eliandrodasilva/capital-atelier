@@ -105,6 +105,7 @@ const RegisterPage = () => {
                   name="username"
                   value={user.username}
                   onChange={handleChange}
+                  placeholder="Ex.: Sophia Fernandes"
                   className="pl-10"
                 />
               </div>
@@ -144,6 +145,7 @@ const RegisterPage = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={user.password}
                   onChange={handleChange}
+                  placeholder="Mínimo 6 caracteres"
                   className="pr-10 pl-10"
                 />
 
@@ -186,6 +188,7 @@ const RegisterPage = () => {
                       setError('As senhas não conferem.');
                     }
                   }}
+                  placeholder="••••••••"
                   className="pr-10 pl-10"
                 />
 

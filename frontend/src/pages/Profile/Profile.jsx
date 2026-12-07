@@ -126,6 +126,7 @@ const ProfilePage = () => {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Ex.: Sophia Fernandes"
                   className="pl-10"
                 />
               </div>
