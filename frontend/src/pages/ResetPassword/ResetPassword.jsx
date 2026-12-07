@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import AuthService from '@/services/AuthService';
-import AlertMessage from '@/components/ui/AlertMessage';
+import { toast } from '@/lib/toast';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { BrandLogo } from '@/components/BrandLogo';
 
@@ -19,26 +19,22 @@ const ResetPasswordPage = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage('');
-    setError('');
 
     if (!token) {
-      setError('Token de redefinição não encontrado ou inválido na URL.');
+      toast.error('Token de redefinição não encontrado ou inválido na URL.');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError('As senhas não conferem.');
+      toast.error('As senhas não conferem.');
       return;
     }
 
     if (newPassword.length < 6) {
-      setError('A senha deve ter no mínimo 6 caracteres.');
+      toast.error('A senha deve ter no mínimo 6 caracteres.');
       return;
     }
 
@@ -46,12 +42,12 @@ const ResetPasswordPage = () => {
 
     try {
       await authService.resetPassword(token, newPassword);
-      setMessage('Senha redefinida. Redirecionando para o login...');
+      toast.success('Senha redefinida. Redirecionando para o login...');
       setTimeout(() => {
         navigate('/login');
       }, 2500);
     } catch (err) {
-      setError(
+      toast.error(
         err?.response?.data?.message ||
           'Não foi possível redefinir a senha. O token pode ter expirado.'
       );
@@ -133,9 +129,6 @@ const ResetPasswordPage = () => {
                 />
               </div>
             </div>
-
-            <AlertMessage message={error} variant="error" />
-            <AlertMessage message={message} variant="success" />
 
             <Button
               type="submit"

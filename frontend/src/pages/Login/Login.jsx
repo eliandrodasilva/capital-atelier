@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate, Navigate } from 'react-router-dom';
 import AuthService from '@/services/AuthService';
-import AlertMessage from '@/components/ui/AlertMessage';
+import { toast } from '@/lib/toast';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { BrandLogo } from '@/components/BrandLogo';
 import {
@@ -25,15 +25,17 @@ const LoginPage = () => {
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(() =>
-    hasSessionExpiredFlag() ? 'Sua sessão expirou. Faça login novamente.' : ''
-  );
   const [loading, setLoading] = useState(false);
 
   const token = getValidToken();
 
   useEffect(() => {
-    clearSessionExpiredFlag();
+    if (hasSessionExpiredFlag()) {
+      clearSessionExpiredFlag();
+      toast.error('Sua sessão expirou. Faça login novamente.', {
+        id: 'session-expired',
+      });
+    }
   }, []);
 
   if (token) {
@@ -50,7 +52,6 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    setError('');
     setLoading(true);
 
     try {
@@ -64,7 +65,7 @@ const LoginPage = () => {
 
       navigate('/');
     } catch (err) {
-      setError(err?.response?.data?.message || 'E-mail ou senha inválidos.');
+      toast.error(err?.response?.data?.message || 'E-mail ou senha inválidos.');
     } finally {
       setLoading(false);
     }
@@ -152,8 +153,6 @@ const LoginPage = () => {
                 </button>
               </div>
             </div>
-
-            <AlertMessage message={error} variant="error" />
 
             <Button
               type="submit"

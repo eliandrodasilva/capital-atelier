@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Mail, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AuthService from '@/services/AuthService';
-import AlertMessage from '@/components/ui/AlertMessage';
+import { toast } from '@/lib/toast';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { BrandLogo } from '@/components/BrandLogo';
 
@@ -14,16 +14,12 @@ const authService = new AuthService();
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage('');
-    setError('');
 
     if (!email) {
-      setError('Por favor, digite seu e-mail.');
+      toast.error('Por favor, digite seu e-mail.');
       return;
     }
 
@@ -31,10 +27,10 @@ const ForgotPasswordPage = () => {
 
     try {
       await authService.forgotPassword(email);
-      setMessage('Link de redefinição enviado para o e-mail informado.');
+      toast.success('Link de redefinição enviado para o e-mail informado.');
       setEmail('');
     } catch (err) {
-      setError(
+      toast.error(
         err?.response?.data?.message ||
           'Não foi possível enviar o e-mail de recuperação.'
       );
@@ -84,9 +80,6 @@ const ForgotPasswordPage = () => {
                 />
               </div>
             </div>
-
-            <AlertMessage message={error} variant="error" />
-            <AlertMessage message={message} variant="success" />
 
             <Button
               type="submit"

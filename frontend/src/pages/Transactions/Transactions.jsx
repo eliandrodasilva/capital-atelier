@@ -32,7 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import AlertMessage from '@/components/ui/AlertMessage';
+import { toast } from '@/lib/toast';
 
 const MONOCHROME_COLORS = [
   { label: 'Preto', value: '#171717' },
@@ -68,8 +68,6 @@ const TransactionsPage = () => {
   });
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   const [txDialogOpen, setTxDialogOpen] = useState(() =>
     Boolean(location.state?.openNewTx)
@@ -82,8 +80,6 @@ const TransactionsPage = () => {
     date: getTodayIso(),
     categoryId: '',
   });
-  const [txDialogError, setTxDialogError] = useState('');
-  const [txDialogSuccess, setTxDialogSuccess] = useState('');
   const [savingTx, setSavingTx] = useState(false);
   const [suggestingCategory, setSuggestingCategory] = useState(false);
 
@@ -122,7 +118,6 @@ const TransactionsPage = () => {
       }
 
       setLoading(true);
-      setError('');
       try {
         const params = {
           page,
@@ -143,7 +138,7 @@ const TransactionsPage = () => {
           totalElements: data.totalElements ?? 0,
         });
       } catch (err) {
-        setError(
+        toast.error(
           err?.response?.data?.message ||
             'Não foi possível carregar as transações.'
         );
@@ -187,7 +182,6 @@ const TransactionsPage = () => {
       .then((res) => {
         if (cancelled) return;
         const data = res.data || {};
-        setError('');
         setTransactions(data.content || []);
         setPageInfo({
           page: data.number ?? 0,
@@ -197,7 +191,7 @@ const TransactionsPage = () => {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(
+          toast.error(
             err?.response?.data?.message ||
               'Não foi possível carregar as transações.'
           );
@@ -222,8 +216,6 @@ const TransactionsPage = () => {
 
   const resetTxForm = () => {
     setEditingTxId(null);
-    setTxDialogError('');
-    setTxDialogSuccess('');
     setTxForm({
       type: 'EXPENSE',
       amount: '',
@@ -236,8 +228,6 @@ const TransactionsPage = () => {
 
   const handleOpenCreateTx = () => {
     setEditingTxId(null);
-    setTxDialogError('');
-    setTxDialogSuccess('');
     setTxForm({
       type: 'EXPENSE',
       amount: '',
@@ -249,8 +239,6 @@ const TransactionsPage = () => {
   };
 
   const handleOpenEditTx = (tx) => {
-    setTxDialogError('');
-    setTxDialogSuccess('');
     setEditingTxId(tx.id);
     setTxForm({
       type: tx.type,
@@ -272,11 +260,9 @@ const TransactionsPage = () => {
 
   const handleSuggestCategory = async () => {
     if (!activeWallet) return;
-    setTxDialogError('');
-    setTxDialogSuccess('');
 
     if (!txForm.description.trim()) {
-      setTxDialogError('Digite uma descrição antes de pedir sugestão da IA.');
+      toast.error('Digite uma descrição antes de pedir sugestão da IA.');
       return;
     }
 
@@ -291,12 +277,12 @@ const TransactionsPage = () => {
           ...prev,
           categoryId: String(res.data.categoryId),
         }));
-        setTxDialogSuccess(
+        toast.success(
           `Categoria sugerida pela IA: ${res.data.categoryName}. ${res.data.reason || ''}`
         );
       }
     } catch (err) {
-      setTxDialogError(
+      toast.error(
         err?.response?.data?.message ||
           'Não foi possível sugerir a categoria com IA.'
       );
@@ -309,18 +295,13 @@ const TransactionsPage = () => {
     e.preventDefault();
     if (!activeWallet) return;
 
-    setTxDialogError('');
-    setTxDialogSuccess('');
-    setError('');
-    setSuccess('');
-
     const parsedAmount = Number(txForm.amount);
     if (!parsedAmount || parsedAmount < 0.01) {
-      setTxDialogError('Informe um valor maior que zero.');
+      toast.error('Informe um valor maior que zero.');
       return;
     }
     if (!txForm.date) {
-      setTxDialogError('Informe a data da transação.');
+      toast.error('Informe a data da transação.');
       return;
     }
 
@@ -336,16 +317,16 @@ const TransactionsPage = () => {
 
       if (editingTxId) {
         await TransactionService.update(activeWallet.id, editingTxId, payload);
-        setSuccess('Transação atualizada com sucesso.');
+        toast.success('Transação atualizada com sucesso.');
       } else {
         await TransactionService.create(activeWallet.id, payload);
-        setSuccess('Transação criada com sucesso.');
+        toast.success('Transação criada com sucesso.');
       }
 
       resetTxForm();
       await loadTransactions(pageInfo.page);
     } catch (err) {
-      setTxDialogError(
+      toast.error(
         err?.response?.data?.message || 'Não foi possível salvar a transação.'
       );
     } finally {
@@ -356,23 +337,21 @@ const TransactionsPage = () => {
   const handleConfirmDelete = async () => {
     if (!confirmDelete) return;
 
-    setError('');
-    setSuccess('');
     setDeleting(true);
     try {
       if (confirmDelete.type === 'transaction' && activeWallet) {
         await TransactionService.delete(activeWallet.id, confirmDelete.item.id);
-        setSuccess('Transação excluída com sucesso.');
+        toast.success('Transação excluída com sucesso.');
         setConfirmDelete(null);
         await loadTransactions(pageInfo.page);
       } else if (confirmDelete.type === 'category') {
         await CategoryService.delete(confirmDelete.item.id);
-        setSuccess('Categoria excluída com sucesso.');
+        toast.success('Categoria excluída com sucesso.');
         setConfirmDelete(null);
         await loadCategories();
       }
     } catch (err) {
-      setError(
+      toast.error(
         err?.response?.data?.message ||
           (confirmDelete.type === 'transaction'
             ? 'Não foi possível excluir a transação.'
@@ -394,8 +373,6 @@ const TransactionsPage = () => {
   };
 
   const handleEditCategory = (cat) => {
-    setError('');
-    setSuccess('');
     setEditingCategoryId(cat.id);
     setCategoryForm({
       name: cat.name,
@@ -406,12 +383,10 @@ const TransactionsPage = () => {
 
   const handleSubmitCategory = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
 
     const trimmedName = categoryForm.name.trim();
     if (trimmedName.length < 3 || trimmedName.length > 80) {
-      setError('O nome da categoria deve ter entre 3 e 80 caracteres.');
+      toast.error('O nome da categoria deve ter entre 3 e 80 caracteres.');
       return;
     }
 
@@ -425,16 +400,16 @@ const TransactionsPage = () => {
 
       if (editingCategoryId) {
         await CategoryService.update(editingCategoryId, payload);
-        setSuccess('Categoria atualizada com sucesso.');
+        toast.success('Categoria atualizada com sucesso.');
       } else {
         await CategoryService.create(payload);
-        setSuccess('Categoria criada com sucesso.');
+        toast.success('Categoria criada com sucesso.');
       }
 
       resetCategoryForm();
       await loadCategories();
     } catch (err) {
-      setError(
+      toast.error(
         err?.response?.data?.message || 'Não foi possível salvar a categoria.'
       );
     } finally {
@@ -489,9 +464,6 @@ const TransactionsPage = () => {
           )}
         </div>
       </header>
-
-      <AlertMessage message={error} variant="error" />
-      <AlertMessage message={success} variant="success" />
 
       {activeTab === 'transactions' ? (
         <>
@@ -1110,9 +1082,6 @@ const TransactionsPage = () => {
                   />
                 </div>
               </div>
-
-              <AlertMessage message={txDialogError} variant="error" />
-              <AlertMessage message={txDialogSuccess} variant="success" />
 
               <DialogFooter className="pt-2">
                 <Button

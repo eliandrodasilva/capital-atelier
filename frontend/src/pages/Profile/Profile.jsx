@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { User, Mail } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import UserService from '@/services/UserService';
-import AlertMessage from '@/components/ui/AlertMessage';
+import { toast } from '@/lib/toast';
 import { Separator } from '@/components/ui/separator';
 
 const userService = new UserService();
@@ -20,16 +20,11 @@ const ProfilePage = () => {
   const [loadingUsername, setLoadingUsername] = useState(false);
   const [loadingEmail, setLoadingEmail] = useState(false);
 
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-
   const handleUpdateUsername = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
 
     if (!username.trim()) {
-      setError('O nome de usuário não pode estar em branco.');
+      toast.error('O nome de usuário não pode estar em branco.');
       return;
     }
 
@@ -44,9 +39,9 @@ const ProfilePage = () => {
       };
 
       localStorage.setItem('usuario', JSON.stringify(updatedUser));
-      setSuccess('Nome de usuário atualizado.');
+      toast.success('Nome de usuário atualizado.');
     } catch (err) {
-      setError(
+      toast.error(
         err?.response?.data?.message || 'Erro ao atualizar nome de usuário.'
       );
     } finally {
@@ -56,11 +51,9 @@ const ProfilePage = () => {
 
   const handleUpdateEmail = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
 
     if (!email.trim()) {
-      setError('O e-mail não pode estar em branco.');
+      toast.error('O e-mail não pode estar em branco.');
       return;
     }
 
@@ -75,9 +68,9 @@ const ProfilePage = () => {
       };
 
       localStorage.setItem('usuario', JSON.stringify(updatedUser));
-      setSuccess('E-mail atualizado.');
+      toast.success('E-mail atualizado.');
     } catch (err) {
-      setError(err?.response?.data?.message || 'Erro ao atualizar e-mail.');
+      toast.error(err?.response?.data?.message || 'Erro ao atualizar e-mail.');
     } finally {
       setLoadingEmail(false);
     }
@@ -109,9 +102,6 @@ const ProfilePage = () => {
             </p>
           </div>
         </section>
-
-        <AlertMessage message={error} variant="error" />
-        <AlertMessage message={success} variant="success" />
 
         <section className="border-border bg-card text-card-foreground flex flex-col gap-6 rounded-none border p-4 sm:p-6">
           <form onSubmit={handleUpdateUsername} className="flex flex-col gap-2">

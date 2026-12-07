@@ -4,6 +4,7 @@ import Sidebar from '../components/layout/Sidebar';
 import WalletService from '@/services/WalletService';
 import { subscribeWalletEvents } from '@/lib/realtime';
 import { getValidToken } from '@/lib/auth';
+import { toast } from '@/lib/toast';
 
 const STORAGE_KEY = 'capital-atelier-active-wallet';
 
@@ -20,13 +21,8 @@ const DashboardLayout = () => {
     }
   });
   const [loadingWallets, setLoadingWallets] = useState(true);
-  const [walletError, setWalletError] = useState('');
   const [realtimeConnected, setRealtimeConnected] = useState(false);
   const [realtimeVersion, setRealtimeVersion] = useState(0);
-  const [lastRealtimeEvent, setLastRealtimeEvent] = useState(null);
-  const [isOffline, setIsOffline] = useState(
-    typeof navigator !== 'undefined' ? !navigator.onLine : false
-  );
 
   const applyWalletsResult = useCallback((list) => {
     setWallets(list);
@@ -65,12 +61,11 @@ const DashboardLayout = () => {
 
   const refreshWallets = useCallback(async () => {
     setLoadingWallets(true);
-    setWalletError('');
     try {
       const list = await fetchOrCreateWallets();
       applyWalletsResult(list);
     } catch (err) {
-      setWalletError(
+      toast.error(
         err?.response?.data?.message ||
           'Não foi possível carregar suas carteiras.'
       );
@@ -86,13 +81,12 @@ const DashboardLayout = () => {
     fetchOrCreateWallets()
       .then((list) => {
         if (!cancelled) {
-          setWalletError('');
           applyWalletsResult(list);
         }
       })
       .catch((err) => {
         if (!cancelled) {
-          setWalletError(
+          toast.error(
             err?.response?.data?.message ||
               'Não foi possível carregar suas carteiras.'
           );
@@ -112,7 +106,6 @@ const DashboardLayout = () => {
   const selectWallet = useCallback((id) => {
     const numericId = Number(id);
     setActiveWalletId(numericId);
-    setLastRealtimeEvent(null);
     try {
       localStorage.setItem(STORAGE_KEY, String(numericId));
     } catch {
@@ -121,8 +114,26 @@ const DashboardLayout = () => {
   }, []);
 
   useEffect(() => {
-    const handleOnline = () => setIsOffline(false);
-    const handleOffline = () => setIsOffline(true);
+    const OFFLINE_TOAST_ID = 'offline-status';
+
+    const showOfflineToast = () => {
+      toast.info(
+        'Modo offline. Exibindo interface em cache. Reconecte para sincronizar dados.',
+        { id: OFFLINE_TOAST_ID, duration: Infinity }
+      );
+    };
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      showOfflineToast();
+    }
+
+    const handleOnline = () => {
+      toast.dismiss(OFFLINE_TOAST_ID);
+      toast.success('Conexão restabelecida.');
+    };
+    const handleOffline = () => {
+      showOfflineToast();
+    };
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
@@ -140,7 +151,9 @@ const DashboardLayout = () => {
       onConnected: () => setRealtimeConnected(true),
       onDisconnect: () => setRealtimeConnected(false),
       onEvent: (event) => {
-        setLastRealtimeEvent(event);
+        if (event?.message) {
+          toast.success(event.message);
+        }
         setRealtimeVersion((v) => v + 1);
       },
     });
@@ -165,12 +178,10 @@ const DashboardLayout = () => {
     activeWallet,
     activeWalletId,
     loadingWallets,
-    walletError,
     isOwner,
     canEdit,
     realtimeConnected,
     realtimeVersion,
-    lastRealtimeEvent,
     selectWallet,
     refreshWallets,
   };
@@ -183,12 +194,6 @@ const DashboardLayout = () => {
         onSelectWallet={selectWallet}
       />
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-        {isOffline && (
-          <div className="border-foreground bg-muted text-foreground mb-6 border p-3 text-center text-sm">
-            Modo offline. Exibindo interface em cache. Reconecte para
-            sincronizar dados.
-          </div>
-        )}
         <Outlet context={walletOutletContext} />
       </main>
     </div>

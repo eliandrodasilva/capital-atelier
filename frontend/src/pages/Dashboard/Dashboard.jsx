@@ -14,7 +14,7 @@ import DashboardService from '@/services/DashboardService';
 import TransactionService from '@/services/TransactionService';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import AlertMessage from '@/components/ui/AlertMessage';
+import { toast } from '@/lib/toast';
 
 const MONTH_NAMES = [
   'Jan',
@@ -36,11 +36,9 @@ const DashboardPage = () => {
   const {
     activeWallet,
     loadingWallets,
-    walletError,
     canEdit,
     realtimeConnected,
     realtimeVersion,
-    lastRealtimeEvent,
   } = useOutletContext();
 
   const [metrics, setMetrics] = useState({
@@ -52,7 +50,6 @@ const DashboardPage = () => {
   const [categoryData, setCategoryData] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   useEffect(() => {
     if (loadingWallets || !activeWallet) return;
@@ -71,7 +68,6 @@ const DashboardPage = () => {
         ]);
 
         if (cancelled) return;
-        setError('');
 
         if (summaryRes.data) {
           const { balance, totalIncome, totalExpense, byMonth, byCategory } =
@@ -125,7 +121,7 @@ const DashboardPage = () => {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(
+          toast.error(
             err?.response?.data?.message ||
               'Erro ao carregar dados do dashboard.'
           );
@@ -223,11 +219,6 @@ const DashboardPage = () => {
           )}
         </div>
       </header>
-
-      <AlertMessage message={walletError || error} variant="error" />
-      {lastRealtimeEvent?.message && (
-        <AlertMessage message={lastRealtimeEvent.message} variant="success" />
-      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
         <div className="border-border bg-card text-card-foreground relative overflow-hidden rounded-none border p-4 sm:p-6">

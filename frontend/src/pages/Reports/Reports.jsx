@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/select';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Progress } from '@/components/ui/progress';
-import AlertMessage from '@/components/ui/AlertMessage';
+import { toast } from '@/lib/toast';
 
 function formatIsoDate(date) {
   return date.toISOString().split('T')[0];
@@ -57,7 +57,6 @@ const ReportsPage = () => {
   const [exporting, setExporting] = useState(false);
   const [aiInsight, setAiInsight] = useState(null);
   const [loadingAi, setLoadingAi] = useState(false);
-  const [error, setError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -85,13 +84,12 @@ const ReportsPage = () => {
     ReportService.getStatement(activeWallet.id, params)
       .then((res) => {
         if (!cancelled) {
-          setError('');
           setStatement(res.data || null);
         }
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(
+          toast.error(
             err?.response?.data?.message ||
               'Não foi possível gerar o relatório.'
           );
@@ -115,7 +113,6 @@ const ReportsPage = () => {
   const handleExportCsv = async () => {
     if (!activeWallet) return;
     setExporting(true);
-    setError('');
     try {
       const params = {};
       if (filters.type) params.type = filters.type;
@@ -133,8 +130,9 @@ const ReportsPage = () => {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
+      toast.success('Extrato CSV exportado.');
     } catch (err) {
-      setError(
+      toast.error(
         err?.response?.data?.message || 'Não foi possível exportar o CSV.'
       );
     } finally {
@@ -149,15 +147,15 @@ const ReportsPage = () => {
   const handleGenerateInsights = async () => {
     if (!activeWallet) return;
     setLoadingAi(true);
-    setError('');
     try {
       const res = await AiService.generateInsights(activeWallet.id, {
         startDate: filters.startDate || null,
         endDate: filters.endDate || null,
       });
       setAiInsight(res.data || null);
+      toast.success('Análise financeira gerada.');
     } catch (err) {
-      setError(
+      toast.error(
         err?.response?.data?.message ||
           'Não foi possível gerar a análise com IA.'
       );
@@ -225,8 +223,6 @@ const ReportsPage = () => {
           </Button>
         </div>
       </header>
-
-      <AlertMessage message={error} variant="error" />
 
       {aiInsight && (
         <section className="border-border bg-card text-card-foreground flex flex-col gap-4 rounded-none border p-4 sm:p-6">

@@ -27,7 +27,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from '@/components/ui/sheet';
-import AlertMessage from '@/components/ui/AlertMessage';
+import { toast } from '@/lib/toast';
 
 const ROLE_LABELS = {
   OWNER: 'Proprietário',
@@ -44,20 +44,14 @@ const WalletsPage = () => {
     loadingWallets,
   } = useOutletContext();
 
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-
   const [walletDialogOpen, setWalletDialogOpen] = useState(false);
   const [editingWalletId, setEditingWalletId] = useState(null);
   const [walletForm, setWalletForm] = useState({ name: '', description: '' });
-  const [walletDialogError, setWalletDialogError] = useState('');
   const [savingWallet, setSavingWallet] = useState(false);
 
   const [membersWalletId, setMembersWalletId] = useState(null);
   const [members, setMembers] = useState([]);
   const [loadingMembers, setLoadingMembers] = useState(false);
-  const [membersError, setMembersError] = useState('');
-  const [membersSuccess, setMembersSuccess] = useState('');
 
   const [showInviteForm, setShowInviteForm] = useState(false);
   const [inviteForm, setInviteForm] = useState({ email: '', role: 'EDITOR' });
@@ -76,12 +70,11 @@ const WalletsPage = () => {
     }
 
     setLoadingMembers(true);
-    setMembersError('');
     try {
       const res = await WalletService.getMembers(walletId);
       setMembers(res.data || []);
     } catch (err) {
-      setMembersError(
+      toast.error(
         err?.response?.data?.message ||
           'Não foi possível carregar os membros da carteira.'
       );
@@ -91,14 +84,12 @@ const WalletsPage = () => {
   }, []);
 
   const handleOpenCreateWallet = () => {
-    setWalletDialogError('');
     setEditingWalletId(null);
     setWalletForm({ name: '', description: '' });
     setWalletDialogOpen(true);
   };
 
   const handleOpenEditWallet = (wallet) => {
-    setWalletDialogError('');
     setEditingWalletId(wallet.id);
     setWalletForm({
       name: wallet.name || '',
@@ -110,7 +101,6 @@ const WalletsPage = () => {
   const handleCloseWalletDialog = (open) => {
     setWalletDialogOpen(open);
     if (!open) {
-      setWalletDialogError('');
       setEditingWalletId(null);
       setWalletForm({ name: '', description: '' });
     }
@@ -118,12 +108,9 @@ const WalletsPage = () => {
 
   const handleSubmitWallet = async (e) => {
     e.preventDefault();
-    setWalletDialogError('');
-    setError('');
-    setSuccess('');
 
     if (!walletForm.name.trim()) {
-      setWalletDialogError('O nome da carteira é obrigatório.');
+      toast.error('O nome da carteira é obrigatório.');
       return;
     }
 
@@ -136,10 +123,10 @@ const WalletsPage = () => {
 
       if (editingWalletId) {
         await WalletService.update(editingWalletId, payload);
-        setSuccess('Carteira atualizada.');
+        toast.success('Carteira atualizada.');
       } else {
         const res = await WalletService.create(payload);
-        setSuccess('Carteira criada.');
+        toast.success('Carteira criada.');
         if (res.data?.id) {
           selectWallet(res.data.id);
         }
@@ -148,7 +135,7 @@ const WalletsPage = () => {
       handleCloseWalletDialog(false);
       await refreshWallets();
     } catch (err) {
-      setWalletDialogError(
+      toast.error(
         err?.response?.data?.message || 'Não foi possível salvar a carteira.'
       );
     } finally {
@@ -158,8 +145,6 @@ const WalletsPage = () => {
 
   const handleOpenMembers = (wallet) => {
     setMembersWalletId(wallet.id);
-    setMembersError('');
-    setMembersSuccess('');
     setShowInviteForm(false);
     setInviteForm({ email: '', role: 'EDITOR' });
     loadMembers(wallet.id);
@@ -169,8 +154,6 @@ const WalletsPage = () => {
     if (!open) {
       setMembersWalletId(null);
       setMembers([]);
-      setMembersError('');
-      setMembersSuccess('');
       setShowInviteForm(false);
       setInviteForm({ email: '', role: 'EDITOR' });
     }
@@ -180,11 +163,8 @@ const WalletsPage = () => {
     e.preventDefault();
     if (!membersWallet) return;
 
-    setMembersError('');
-    setMembersSuccess('');
-
     if (!inviteForm.email.trim()) {
-      setMembersError('Informe o e-mail do usuário para convidar.');
+      toast.error('Informe o e-mail do usuário para convidar.');
       return;
     }
 
@@ -196,10 +176,10 @@ const WalletsPage = () => {
       });
       setInviteForm({ email: '', role: 'EDITOR' });
       setShowInviteForm(false);
-      setMembersSuccess('Membro adicionado à carteira.');
+      toast.success('Membro adicionado à carteira.');
       await loadMembers(membersWallet.id);
     } catch (err) {
-      setMembersError(
+      toast.error(
         err?.response?.data?.message ||
           'Não foi possível adicionar o membro. Verifique se o e-mail está cadastrado.'
       );
@@ -210,16 +190,14 @@ const WalletsPage = () => {
 
   const handleUpdateRole = async (userId, nextRole) => {
     if (!membersWallet) return;
-    setMembersError('');
-    setMembersSuccess('');
     try {
       await WalletService.updateMemberRole(membersWallet.id, userId, {
         role: nextRole,
       });
-      setMembersSuccess('Permissão do membro atualizada.');
+      toast.success('Permissão do membro atualizada.');
       await loadMembers(membersWallet.id);
     } catch (err) {
-      setMembersError(
+      toast.error(
         err?.response?.data?.message ||
           'Não foi possível atualizar a permissão do membro.'
       );
@@ -232,38 +210,29 @@ const WalletsPage = () => {
     setConfirming(true);
     try {
       if (confirmAction.type === 'delete-wallet') {
-        setError('');
-        setSuccess('');
         await WalletService.delete(confirmAction.wallet.id);
         if (membersWalletId === confirmAction.wallet.id) {
           handleMembersSheetChange(false);
         }
-        setSuccess('Carteira excluída.');
+        toast.success('Carteira excluída.');
         setConfirmAction(null);
         await refreshWallets();
       } else if (confirmAction.type === 'remove-member' && membersWallet) {
-        setMembersError('');
-        setMembersSuccess('');
         await WalletService.removeMember(
           membersWallet.id,
           confirmAction.member.userId
         );
-        setMembersSuccess('Membro removido da carteira.');
+        toast.success('Membro removido da carteira.');
         setConfirmAction(null);
         await loadMembers(membersWallet.id);
       }
     } catch (err) {
-      const message =
+      toast.error(
         err?.response?.data?.message ||
-        (confirmAction.type === 'delete-wallet'
-          ? 'Não foi possível excluir a carteira.'
-          : 'Não foi possível remover o membro.');
-
-      if (confirmAction.type === 'delete-wallet') {
-        setError(message);
-      } else {
-        setMembersError(message);
-      }
+          (confirmAction.type === 'delete-wallet'
+            ? 'Não foi possível excluir a carteira.'
+            : 'Não foi possível remover o membro.')
+      );
       setConfirmAction(null);
     } finally {
       setConfirming(false);
@@ -302,9 +271,6 @@ const WalletsPage = () => {
           Nova carteira
         </Button>
       </header>
-
-      <AlertMessage message={error} variant="error" />
-      <AlertMessage message={success} variant="success" />
 
       {wallets.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
@@ -456,8 +422,6 @@ const WalletsPage = () => {
               />
             </div>
 
-            <AlertMessage message={walletDialogError} variant="error" />
-
             <DialogFooter className="pt-2">
               <Button
                 type="button"
@@ -503,9 +467,6 @@ const WalletsPage = () => {
           </div>
 
           <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
-            <AlertMessage message={membersError} variant="error" />
-            <AlertMessage message={membersSuccess} variant="success" />
-
             {isMembersWalletOwner &&
               (showInviteForm ? (
                 <form
@@ -588,8 +549,6 @@ const WalletsPage = () => {
                   type="button"
                   variant="outline"
                   onClick={() => {
-                    setMembersError('');
-                    setMembersSuccess('');
                     setShowInviteForm(true);
                   }}
                   className="w-full cursor-pointer"

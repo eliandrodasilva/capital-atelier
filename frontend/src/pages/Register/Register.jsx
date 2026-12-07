@@ -6,7 +6,7 @@ import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import AuthService from '@/services/AuthService';
 import { Link } from 'react-router-dom';
 import PasswordStrengthMeter from '@/components/PasswordStrengthMeter/PasswordStrengthMeter';
-import AlertMessage from '@/components/ui/AlertMessage';
+import { toast } from '@/lib/toast';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { BrandLogo } from '@/components/BrandLogo';
 
@@ -22,8 +22,6 @@ const RegisterPage = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -36,11 +34,8 @@ const RegisterPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    setError('');
-    setSuccess('');
-
     if (user.password !== user.confirmPassword) {
-      setError('As senhas não conferem.');
+      toast.error('As senhas não conferem.');
       return;
     }
 
@@ -53,7 +48,7 @@ const RegisterPage = () => {
         password: user.password,
       });
 
-      setSuccess('Conta criada com sucesso.');
+      toast.success('Conta criada com sucesso.');
 
       setUser({
         username: '',
@@ -62,7 +57,7 @@ const RegisterPage = () => {
         confirmPassword: '',
       });
     } catch (err) {
-      setError(
+      toast.error(
         err?.response?.data?.message || 'Não foi possível realizar o cadastro.'
       );
     } finally {
@@ -184,8 +179,11 @@ const RegisterPage = () => {
                   value={user.confirmPassword}
                   onChange={handleChange}
                   onBlur={() => {
-                    if (user.password !== user.confirmPassword) {
-                      setError('As senhas não conferem.');
+                    if (
+                      user.confirmPassword &&
+                      user.password !== user.confirmPassword
+                    ) {
+                      toast.error('As senhas não conferem.');
                     }
                   }}
                   placeholder="••••••••"
@@ -210,9 +208,6 @@ const RegisterPage = () => {
                 </button>
               </div>
             </div>
-
-            <AlertMessage message={error} variant="error" />
-            <AlertMessage message={success} variant="success" />
 
             <Button
               type="submit"

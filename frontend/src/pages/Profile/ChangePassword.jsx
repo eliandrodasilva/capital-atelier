@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import UserService from '@/services/UserService';
-import AlertMessage from '@/components/ui/AlertMessage';
+import { toast } from '@/lib/toast';
 import PasswordStrengthMeter from '@/components/PasswordStrengthMeter/PasswordStrengthMeter';
 
 const userService = new UserService();
@@ -23,26 +23,22 @@ const ChangePasswordPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
 
     if (!oldPassword) {
-      setError('Por favor, digite sua senha atual.');
+      toast.error('Por favor, digite sua senha atual.');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError('As senhas não conferem.');
+      toast.error('As senhas não conferem.');
       return;
     }
 
     if (newPassword.length < 6) {
-      setError('A nova senha deve ter pelo menos 6 caracteres.');
+      toast.error('A nova senha deve ter pelo menos 6 caracteres.');
       return;
     }
 
@@ -54,7 +50,7 @@ const ChangePasswordPage = () => {
         newPassword,
       });
 
-      setSuccess('Senha alterada.');
+      toast.success('Senha alterada.');
       setOldPassword('');
       setNewPassword('');
       setConfirmPassword('');
@@ -63,7 +59,7 @@ const ChangePasswordPage = () => {
         navigate('/profile');
       }, 2000);
     } catch (err) {
-      setError(
+      toast.error(
         err?.response?.data?.message ||
           'Erro ao alterar senha. Verifique se a senha atual está correta.'
       );
@@ -189,9 +185,6 @@ const ChangePasswordPage = () => {
               </button>
             </div>
           </div>
-
-          <AlertMessage message={error} variant="error" />
-          <AlertMessage message={success} variant="success" />
 
           <Button
             type="submit"
