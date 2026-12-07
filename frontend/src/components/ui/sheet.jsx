@@ -24,7 +24,7 @@ function SheetOverlay({ className, ...props }) {
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        'ui-overlay-blur fixed inset-0 z-50 bg-black/45',
+        'fixed inset-0 z-50 bg-black/45 backdrop-blur-sm',
         className
       )}
       {...props}

@@ -153,24 +153,6 @@
   }
 }
 
-@keyframes overlay-blur-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes overlay-blur-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
 @keyframes dialog-panel-in {
   from {
     opacity: 0;
@@ -325,20 +307,6 @@
   }
 }
 
-.ui-overlay-blur {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  will-change: opacity;
-}
-
-.ui-overlay-blur[data-state='open'] {
-  animation: overlay-blur-in 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.ui-overlay-blur[data-state='closed'] {
-  animation: overlay-blur-out 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 .ui-dialog-motion {
   will-change: opacity, transform;
 }
@@ -412,13 +380,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-overlay-blur[data-state='open'] {
-    animation: none;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .ui-overlay-blur[data-state='closed'],
   .ui-dialog-motion[data-state='open'],
   .ui-dialog-motion[data-state='closed'],
   .ui-sheet-motion[data-state='open'],
