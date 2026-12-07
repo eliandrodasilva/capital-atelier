@@ -10,7 +10,7 @@ const AlertMessage = ({ message, variant = 'error' }) => {
       role={isSuccess ? 'status' : 'alert'}
       className={`flex items-start gap-2.5 rounded-none border p-3 text-sm sm:items-center sm:justify-center ${
         isSuccess
-          ? 'border-border bg-secondary text-foreground'
+          ? 'border-border bg-card text-foreground'
           : 'border-foreground bg-muted text-foreground'
       }`}
     >
